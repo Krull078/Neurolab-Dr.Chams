@@ -1,0 +1,2035 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroLab — Physiologie &amp; Sémiologie Interactive | Dr. Chams</title>
+  <style>
+    /* ==========================================================================
+       IDENTITÉ VISUELLE DR. CHAMS — PALETTE CLINIQUE CLAIRE (ZERO DARK / ZERO IA)
+       ========================================================================== */
+    :root {
+      --navy: #164773;
+      --navy-dark: #0F3557;
+      --teal: #0D7A7E;
+      --teal-dark: #095C5F;
+      --bg-page: #F4F7FA;
+      --bg-card: #FFFFFF;
+      --bg-soft-blue: #EDF3F8;
+      --bg-soft-teal: #EBF6F6;
+      --border: #D8E2EC;
+      --border-strong: #B8C7D6;
+      --text-main: #1A2634;
+      --text-sec: #4B5E71;
+      --green: #1E7E4A;
+      --green-bg: #EAF6EF;
+      --red: #C62828;
+      --red-bg: #FDECEC;
+      --amber: #B45309;
+      --amber-bg: #FEF5E7;
+      --radius-sm: 8px;
+      --radius-md: 11px;
+      --shadow-sm: 0 1px 3px rgba(22, 71, 115, 0.06), 0 1px 2px rgba(22, 71, 115, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Layout helpers */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 16px; }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .grid-12 { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 900px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+      .grid-12 { grid-template-columns: repeat(12, 1fr); }
+      .col-4 { grid-column: span 4; }
+      .col-5 { grid-column: span 5; }
+      .col-6 { grid-column: span 6; }
+      .col-7 { grid-column: span 7; }
+      .col-8 { grid-column: span 8; }
+    }
+
+    /* Header */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 2px 8px rgba(22, 71, 115, 0.04);
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 10px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--navy);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--teal);
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .nav-bar::-webkit-scrollbar { display: none; }
+    .nav-tab {
+      flex: 1 0 auto;
+      min-width: 165px;
+      text-align: left;
+      padding: 9px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-sec);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .nav-tab:hover {
+      border-color: var(--teal);
+      background: var(--bg-soft-teal);
+      color: var(--navy);
+    }
+    .nav-tab.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(22, 71, 115, 0.18);
+    }
+    .nav-tab-title {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+    .nav-tab-sub {
+      display: block;
+      font-size: 11px;
+      opacity: 0.82;
+      margin-top: 2px;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .soft-blue {
+      background: var(--bg-soft-blue);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+    }
+    .soft-teal {
+      background: var(--bg-soft-teal);
+      border: 1px solid #C2E2E3;
+      border-radius: var(--radius-sm);
+      padding: 13px 14px;
+    }
+    .soft-amber {
+      background: var(--amber-bg);
+      border: 1px solid #F3D19E;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .soft-red {
+      background: var(--red-bg);
+      border: 1px solid #F5B8B8;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+    .soft-green {
+      background: var(--green-bg);
+      border: 1px solid #B6DFC7;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    /* Typography */
+    .sec-h2 {
+      margin: 0 0 4px;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-h3 {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--teal);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .badge-navy { background: var(--bg-soft-blue); color: var(--navy); border: 1px solid var(--border); }
+    .badge-teal { background: var(--bg-soft-teal); color: var(--teal); border: 1px solid #C2E2E3; }
+    .badge-green { background: var(--green-bg); color: var(--green); }
+    .badge-red { background: var(--red-bg); color: var(--red); }
+    .badge-amber { background: var(--amber-bg); color: var(--amber); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--navy);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--teal); background: var(--bg-soft-teal); }
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover { background: var(--navy-dark); border-color: var(--navy-dark); color: #FFFFFF; }
+    .btn-teal {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+    .btn-teal:hover { background: var(--teal-dark); border-color: var(--teal-dark); color: #FFFFFF; }
+    .btn-danger {
+      background: var(--red-bg);
+      border-color: #E5A0A0;
+      color: var(--red);
+    }
+    .btn-danger:hover { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+    .btn-pill {
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .btn-pill:hover { border-color: var(--teal); background: var(--bg-soft-teal); }
+    .btn-pill.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #FFFFFF;
+    }
+
+    /* Sliders */
+    input[type="range"].clin-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 4px;
+      background: var(--border);
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].clin-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--navy);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(22, 71, 115, 0.35);
+      cursor: pointer;
+    }
+
+    /* QCM Express Bars */
+    .qcm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .qcm-item:hover { border-color: var(--teal); background: var(--bg-soft-teal); }
+    .qcm-item.checked {
+      border-color: var(--navy);
+      background: var(--bg-soft-blue);
+      font-weight: 600;
+    }
+    .qcm-item.res-true {
+      background: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .qcm-item.res-false {
+      background: var(--red);
+      border-color: var(--red);
+      color: #FFFFFF;
+      font-weight: 700;
+    }
+    .qcm-item.res-neutral {
+      background: #F8FAFC;
+      border-color: var(--border);
+      color: var(--text-sec);
+    }
+
+    /* Interactive SVG Animations */
+    .svg-node { cursor: pointer; transition: transform 0.15s ease; }
+    .svg-node:hover circle.node-bg, .svg-node:hover rect.node-bg {
+      stroke: var(--navy);
+      stroke-width: 2.5;
+    }
+    @keyframes lightFlow { to { stroke-dashoffset: -24; } }
+    .flow-on { stroke-dasharray: 6 4; animation: lightFlow 1.2s linear infinite; }
+    .flow-off { stroke-dasharray: 2 5; opacity: 0.22; animation: none; }
+
+    @keyframes pulseDot {
+      0%, 100% { r: 14; opacity: 0.5; }
+      50% { r: 18; opacity: 0.15; }
+    }
+    .ring-pulse { animation: pulseDot 1.6s ease-in-out infinite; }
+
+    @keyframes breathBar {
+      0%, 100% { transform: scaleX(0.58); }
+      50% { transform: scaleX(1); }
+    }
+    .resp-anim { transform-origin: left center; animation: breathBar 2.6s ease-in-out infinite; }
+    .resp-stopped { transform-origin: left center; transform: scaleX(0.08); animation: none; }
+
+    /* Toast / Alert Banner */
+    .alert-toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 440px;
+      margin-left: auto;
+      z-index: 60;
+      background: var(--red);
+      color: #FFFFFF;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      box-shadow: 0 8px 24px rgba(198, 40, 40, 0.28);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Tables */
+    table.clin-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    table.clin-table th {
+      background: var(--bg-soft-blue);
+      color: var(--navy);
+      font-weight: 700;
+      text-align: left;
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+    }
+    table.clin-table td {
+      padding: 9px 11px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    table.clin-table tr:last-child td { border-bottom: none; }
+
+    /* Sub-tabs (Module 5) */
+    .subtab-wrap {
+      display: inline-flex;
+      background: var(--bg-soft-blue);
+      padding: 4px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+    .subtab-btn {
+      padding: 7px 14px;
+      border-radius: 6px;
+      border: none;
+      background: transparent;
+      color: var(--text-sec);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .subtab-btn.active {
+      background: var(--bg-card);
+      color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BANDEAU D'ALERTE CLINIQUE (PIÈGES VITAUX) -->
+  <div id="alertToast" class="alert-toast hidden" role="alert">
+    <div style="display:flex;gap:10px;align-items:flex-start;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" style="flex-shrink:0;margin-top:2px;">
+        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <div>
+        <div id="alertToastTitle" style="font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:0.03em;"></div>
+        <div id="alertToastBody" style="font-size:12.5px;margin-top:4px;opacity:0.96;"></div>
+      </div>
+    </div>
+    <button onclick="closeAlert()" style="background:none;border:none;color:#FFF;font-size:20px;line-height:1;cursor:pointer;padding:0 4px;" aria-label="Fermer">&times;</button>
+  </div>
+
+  <!-- EN-TÊTE PRINCIPAL -->
+  <header class="app-header">
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.04"/>
+              <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.04"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">NeuroLab &middot; Dr. Chams</div>
+            <div class="brand-sub">Physiologie &amp; Sémiologie Interactive — Retentissement Multi-Systèmes</div>
+          </div>
+        </div>
+        <button id="globalDefiBtn" onclick="triggerGlobalDefi()" class="btn btn-teal">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>
+          </svg>
+          <span id="globalDefiLabel">Mode Défi Actif</span>
+        </button>
+      </div>
+
+      <!-- 5 ONGLETS HORIZONTAUX -->
+      <nav class="nav-bar" role="tablist">
+        <button onclick="switchTab(1)" id="tab-1" class="nav-tab active" role="tab">
+          <span class="nav-tab-title">1. Voies Visuelles &amp; Pupilles</span>
+          <span class="nav-tab-sub">Champs visuels, RPM &amp; Défi</span>
+        </button>
+        <button onclick="switchTab(2)" id="tab-2" class="nav-tab" role="tab">
+          <span class="nav-tab-title">2. Tronc &amp; Moelle</span>
+          <span class="nav-tab-sub">6 Syndromes &amp; Silhouette</span>
+        </button>
+        <button onclick="switchTab(3)" id="tab-3" class="nav-tab" role="tab">
+          <span class="nav-tab-title">3. Rachis &amp; Réflexes</span>
+          <span class="nav-tab-sub">C1&rarr;S1, ROT, Babinski, Guiot</span>
+        </button>
+        <button onclick="switchTab(4)" id="tab-4" class="nav-tab" role="tab">
+          <span class="nav-tab-title">4. Labo HIC &amp; Réa</span>
+          <span class="nav-tab-sub">Langfitt, ECG &amp; Cushing</span>
+        </button>
+        <button onclick="switchTab(5)" id="tab-5" class="nav-tab" role="tab">
+          <span class="nav-tab-title">5. Synapse JNM &amp; LCR</span>
+          <span class="nav-tab-sub">Myasthénie &amp; Hydrocéphalie</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main class="container" style="padding-top:20px;padding-bottom:36px;">
+
+    <!-- =====================================================================
+         MODULE 1 : VOIES VISUELLES & PUPILLES
+         ===================================================================== -->
+    <section id="pane-1" class="mod-pane" style="display:flex;flex-direction:column;gap:18px;">
+
+      <!-- Sous-section 1A : Voies Visuelles -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 class="sec-h2">1A. Simulateur Cliquable des Voies Visuelles</h2>
+            <div style="font-size:12.5px;color:var(--text-sec);">Cliquez directement sur une pastille (1 à 6) pour interrompre le flux lumineux et observer le déficit.</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button onclick="selectVisual(0)" class="btn">Voies intactes</button>
+            <button onclick="toggleVisualDefi()" id="btn-vdefi" class="btn btn-teal">Tester mes réflexes sur le schéma</button>
+          </div>
+        </div>
+
+        <!-- Bandeau Mode Défi Voies Visuelles -->
+        <div id="vdefi-box" class="soft-blue hidden" style="margin-bottom:14px;border-left:4px solid var(--teal);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-teal" style="margin-bottom:4px;">MODE DÉFI — CLIQUEZ SUR LE SCHÉMA</span>
+              <div id="vdefi-prompt" style="font-weight:700;color:var(--navy);font-size:14px;"></div>
+            </div>
+            <button onclick="nextVisualDefi()" class="btn btn-primary">Vignette suivante</button>
+          </div>
+          <div id="vdefi-feedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+        </div>
+
+        <div class="grid-12" style="align-items:start;">
+          <!-- SVG Voies Visuelles -->
+          <div class="col-7" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:16px;">
+            <svg viewBox="0 0 360 390" style="width:100%;max-width:345px;height:auto;user-select:none;">
+              <!-- Contour cérébral -->
+              <path d="M 88 156 C 34 182, 30 332, 134 366 C 162 374, 174 358, 180 353 C 186 358, 198 374, 226 366 C 330 332, 326 182, 272 156" fill="#F4F7FA" stroke="#D8E2EC" stroke-width="1.6"/>
+              <!-- Yeux -->
+              <circle cx="122" cy="42" r="22" fill="#FFFFFF" stroke="#164773" stroke-width="2.2"/>
+              <circle cx="238" cy="42" r="22" fill="#FFFFFF" stroke="#164773" stroke-width="2.2"/>
+              <text x="122" y="13" text-anchor="middle" font-size="11.5" font-weight="800" fill="#164773">OG (Gauche)</text>
+              <text x="238" y="13" text-anchor="middle" font-size="11.5" font-weight="800" fill="#164773">OD (Droit)</text>
+              <text x="90" y="46" font-size="10" font-weight="700" fill="#4B5E71">T</text>
+              <text x="148" y="46" font-size="10" font-weight="700" fill="#4B5E71">N</text>
+              <text x="204" y="46" font-size="10" font-weight="700" fill="#4B5E71">N</text>
+              <text x="264" y="46" font-size="10" font-weight="700" fill="#4B5E71">T</text>
+
+              <!-- Voies lumineuses animées -->
+              <path id="vf-og-t" d="M 111 62 C 111 104, 122 126, 138 152 L 116 200 C 76 234, 74 306, 134 348" fill="none" stroke="#164773" stroke-width="3" class="flow-on"/>
+              <path id="vf-od-n" d="M 227 62 C 220 96, 194 111, 180 123 C 166 135, 144 148, 126 200 C 98 242, 98 302, 145 348" fill="none" stroke="#164773" stroke-width="3" class="flow-on"/>
+              <path id="vf-og-n" d="M 133 62 C 140 96, 166 111, 180 123 C 194 135, 216 148, 234 200 C 262 242, 262 302, 215 348" fill="none" stroke="#0D7A7E" stroke-width="3" class="flow-on"/>
+              <path id="vf-od-t" d="M 249 62 C 249 104, 238 126, 222 152 L 244 200 C 284 234, 286 306, 226 348" fill="none" stroke="#0D7A7E" stroke-width="3" class="flow-on"/>
+
+              <!-- CGL -->
+              <ellipse cx="120" cy="200" rx="17" ry="9" fill="#EDF3F8" stroke="#164773" stroke-width="1.8"/>
+              <ellipse cx="240" cy="200" rx="17" ry="9" fill="#EBF6F6" stroke="#0D7A7E" stroke-width="1.8"/>
+              <text x="84" y="203" font-size="9.5" font-weight="700" fill="#4B5E71">CGL</text>
+
+              <!-- Cortex calcarin -->
+              <path d="M 124 348 Q 145 360, 166 348" fill="none" stroke="#164773" stroke-width="3.8" stroke-linecap="round"/>
+              <path d="M 194 348 Q 215 360, 236 348" fill="none" stroke="#164773" stroke-width="3.8" stroke-linecap="round"/>
+              <text x="180" y="381" text-anchor="middle" font-size="11" font-weight="800" fill="#164773">Cortex Occipital (Calcarine)</text>
+
+              <!-- Repères anatomiques -->
+              <text x="6" y="92" font-size="9.5" font-weight="600" fill="#4B5E71">Nerf optique</text>
+              <text x="6" y="126" font-size="9.5" font-weight="600" fill="#4B5E71">Chiasma</text>
+              <text x="6" y="164" font-size="9.5" font-weight="600" fill="#4B5E71">Bandelette</text>
+              <text x="6" y="274" font-size="9.5" font-weight="600" fill="#4B5E71">Radiations</text>
+
+              <!-- Anneau actif -->
+              <circle id="v-ring" cx="180" cy="92" r="15" fill="none" stroke="#0D7A7E" stroke-width="2.6" class="ring-pulse hidden"/>
+
+              <!-- 6 Pastilles cliquables -->
+              <g class="svg-node" onclick="handleVisualClick(1)">
+                <line x1="102" y1="88" x2="142" y2="82" stroke="#C62828" stroke-width="3.5" stroke-linecap="round"/>
+                <circle class="node-bg" cx="89" cy="90" r="12" fill="#C62828"/><text x="89" y="94" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">1</text>
+              </g>
+              <g class="svg-node" onclick="handleVisualClick(2)">
+                <line x1="180" y1="108" x2="180" y2="138" stroke="#C62828" stroke-width="3.5" stroke-linecap="round"/>
+                <circle class="node-bg" cx="180" cy="92" r="12" fill="#C62828"/><text x="180" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">2</text>
+              </g>
+              <g class="svg-node" onclick="handleVisualClick(3)">
+                <line x1="205" y1="160" x2="242" y2="150" stroke="#C62828" stroke-width="3.5" stroke-linecap="round"/>
+                <circle class="node-bg" cx="258" cy="148" r="12" fill="#C62828"/><text x="258" y="152" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">3</text>
+              </g>
+              <g class="svg-node" onclick="handleVisualClick(4)">
+                <line x1="266" y1="256" x2="298" y2="256" stroke="#C62828" stroke-width="3.5" stroke-linecap="round"/>
+                <circle class="node-bg" cx="314" cy="256" r="12" fill="#C62828"/><text x="314" y="260" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">4</text>
+              </g>
+              <g class="svg-node" onclick="handleVisualClick(5)">
+                <line x1="236" y1="288" x2="264" y2="288" stroke="#C62828" stroke-width="3.5" stroke-linecap="round"/>
+                <circle class="node-bg" cx="220" cy="288" r="12" fill="#C62828"/><text x="220" y="292" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">5</text>
+              </g>
+              <g class="svg-node" onclick="handleVisualClick(6)">
+                <line x1="200" y1="344" x2="236" y2="356" stroke="#C62828" stroke-width="3.5" stroke-linecap="round"/>
+                <circle class="node-bg" cx="252" cy="358" r="12" fill="#C62828"/><text x="252" y="362" text-anchor="middle" font-size="11" font-weight="800" fill="#FFF">6</text>
+              </g>
+            </svg>
+
+            <!-- 2 Disques Champs Visuels -->
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div class="soft-blue" style="text-align:center;padding:12px 16px;">
+                <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">Champ Visuel OG</div>
+                <svg viewBox="0 0 100 100" width="96" height="96">
+                  <circle cx="50" cy="50" r="44" fill="#FFFFFF" stroke="#164773" stroke-width="2.2"/>
+                  <g id="cv-og"></g>
+                  <line x1="50" y1="6" x2="50" y2="94" stroke="#B8C7D6" stroke-width="1" stroke-dasharray="3 2"/>
+                  <line x1="6" y1="50" x2="94" y2="50" stroke="#B8C7D6" stroke-width="1" stroke-dasharray="3 2"/>
+                </svg>
+              </div>
+              <div class="soft-blue" style="text-align:center;padding:12px 16px;">
+                <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">Champ Visuel OD</div>
+                <svg viewBox="0 0 100 100" width="96" height="96">
+                  <circle cx="50" cy="50" r="44" fill="#FFFFFF" stroke="#164773" stroke-width="2.2"/>
+                  <g id="cv-od"></g>
+                  <line x1="50" y1="6" x2="50" y2="94" stroke="#B8C7D6" stroke-width="1" stroke-dasharray="3 2"/>
+                  <line x1="6" y1="50" x2="94" y2="50" stroke="#B8C7D6" stroke-width="1" stroke-dasharray="3 2"/>
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fiche explicative Voies Visuelles -->
+          <div class="col-5" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="soft-blue">
+              <div class="sec-h3" style="margin-bottom:4px;">Siège &amp; Tableau Clinique</div>
+              <div id="v-title" style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:6px;"></div>
+              <p id="v-clin" style="margin:0;color:var(--text-main);font-size:13px;"></p>
+            </div>
+            <div class="soft-teal">
+              <div style="font-size:12px;font-weight:800;color:var(--teal);text-transform:uppercase;margin-bottom:4px;">Retentissement sur les autres systèmes</div>
+              <p id="v-retent" style="margin:0;font-size:13px;color:var(--text-main);"></p>
+            </div>
+            <div class="soft-red">
+              <div style="font-size:12px;font-weight:800;color:var(--red);text-transform:uppercase;margin-bottom:4px;">Piège QCM à éviter</div>
+              <p id="v-trap" style="margin:0;font-size:13px;color:var(--text-main);"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sous-section 1B : Lampe Torche & Pupillomètre Interactif -->
+      <div class="card">
+        <h2 class="sec-h2" style="margin-bottom:4px;">1B. Lampe Torche &amp; Pupillomètre Interactif (Examen actif du RPM)</h2>
+        <div style="font-size:12.5px;color:var(--text-sec);margin-bottom:14px;">Choisissez un tableau clinique puis éclairez un œil ou testez l'accommodation pour observer la réaction pupillaire en direct.</div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:16px;">
+          <button onclick="selectPupil('normal')" id="pb-normal" class="btn-pill active">1. Normal</button>
+          <button onclick="selectPupil('temporal')" id="pb-temporal" class="btn-pill">2. Engagement temporal D (III)</button>
+          <button onclick="selectPupil('cbh')" id="pb-cbh" class="btn-pill">3. Claude Bernard-Horner D</button>
+          <button onclick="selectPupil('opiates')" id="pb-opiates" class="btn-pill">4. Opiacés / Protubérance</button>
+          <button onclick="selectPupil('amygdalien')" id="pb-amygdalien" class="btn-pill">5. Engagement amygdalien / St. IV</button>
+          <button onclick="selectPupil('argyll')" id="pb-argyll" class="btn-pill">6. Signe d'Argyll-Robertson</button>
+        </div>
+
+        <div class="grid-12" style="align-items:center;">
+          <div class="col-6 soft-blue" style="text-align:center;">
+            <!-- 2 Yeux SVG réalistes avec paupière (ptosis) et faisceau lumineux -->
+            <svg viewBox="0 0 340 135" style="width:100%;max-width:340px;height:auto;">
+              <!-- Faisceaux lumineux -->
+              <polygon id="beam-od" points="30,130 95,62 125,62 140,130" fill="#F59E0B" opacity="0" style="transition:opacity 0.25s;"/>
+              <polygon id="beam-og" points="200,130 215,62 245,62 310,130" fill="#F59E0B" opacity="0" style="transition:opacity 0.25s;"/>
+
+              <!-- Œil Droit (Patient - à gauche de l'examinateur) -->
+              <text x="95" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#164773">Œil Droit (OD)</text>
+              <g>
+                <ellipse cx="95" cy="64" rx="48" ry="27" fill="#FFFFFF" stroke="#164773" stroke-width="2.2"/>
+                <circle cx="95" cy="64" r="19" fill="#0D7A7E" opacity="0.88"/>
+                <circle id="pup-od" cx="95" cy="64" r="7" fill="#1A2634" style="transition:r 0.35s ease;"/>
+                <circle cx="101" cy="58" r="2.2" fill="#FFFFFF" opacity="0.85"/>
+                <!-- Paupière supérieure OD (ptosis) -->
+                <path id="lid-od" d="M 45 36 Q 95 28, 145 36 L 145 42 Q 95 38, 45 42 Z" fill="#D8E2EC" stroke="#164773" stroke-width="1.2" style="transition:all 0.35s ease;"/>
+              </g>
+
+              <!-- Œil Gauche (Patient - à droite de l'examinateur) -->
+              <text x="245" y="18" text-anchor="middle" font-size="11" font-weight="800" fill="#164773">Œil Gauche (OG)</text>
+              <g>
+                <ellipse cx="245" cy="64" rx="48" ry="27" fill="#FFFFFF" stroke="#164773" stroke-width="2.2"/>
+                <circle cx="245" cy="64" r="19" fill="#0D7A7E" opacity="0.88"/>
+                <circle id="pup-og" cx="245" cy="64" r="7" fill="#1A2634" style="transition:r 0.35s ease;"/>
+                <circle cx="251" cy="58" r="2.2" fill="#FFFFFF" opacity="0.85"/>
+                <!-- Paupière supérieure OG -->
+                <path id="lid-og" d="M 195 36 Q 245 28, 295 36 L 295 42 Q 245 38, 195 42 Z" fill="#D8E2EC" stroke="#164773" stroke-width="1.2" style="transition:all 0.35s ease;"/>
+              </g>
+
+              <text id="pup-status-svg" x="170" y="122" text-anchor="middle" font-size="11" font-weight="700" fill="#4B5E71">Repos — Cliquez sur une manœuvre ci-dessous</text>
+            </svg>
+
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:8px;">
+              <button onclick="shineLight('od')" class="btn btn-primary">Éclairer Œil Droit (RPM)</button>
+              <button onclick="shineLight('og')" class="btn btn-primary">Éclairer Œil Gauche (RPM)</button>
+              <button onclick="testAccommodation()" class="btn btn-teal">Tester Accommodation</button>
+            </div>
+          </div>
+
+          <div class="col-6" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="soft-teal">
+              <div id="pup-title" style="font-size:14.5px;font-weight:800;color:var(--navy);margin-bottom:4px;"></div>
+              <div id="pup-desc" style="font-size:13px;color:var(--text-main);"></div>
+            </div>
+            <div id="pup-live-box" class="soft-blue" style="font-size:13px;">
+              <strong>Réaction en direct :</strong> <span id="pup-live-txt">Sélectionnez un test (lampe torche ou accommodation).</span>
+            </div>
+            <div id="pup-alert-box" class="soft-red hidden" style="font-size:13px;font-weight:700;color:var(--red);"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vérification Express QCM Module 1 -->
+      <div class="card" id="qcm-wrap-1"></div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 2 : TRONC, MOELLE & SILHOUETTE CORPORELLE
+         ===================================================================== -->
+    <section id="pane-2" class="mod-pane hidden" style="display:flex;flex-direction:column;gap:18px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 class="sec-h2">2. Syndromes Topographiques &amp; Silhouette Corporelle</h2>
+            <div style="font-size:12.5px;color:var(--text-sec);">Cliquez sur un syndrome pour visualiser la coupe anatomique, la cartographie corporelle et le retentissement.</div>
+          </div>
+          <button onclick="toggleM2Defi()" id="btn-m2defi" class="btn btn-teal">Mode Défi Clinique</button>
+        </div>
+
+        <!-- Mode Défi Module 2 -->
+        <div id="m2defi-box" class="soft-blue hidden" style="margin-bottom:14px;border-left:4px solid var(--teal);">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div>
+              <span class="badge badge-teal" style="margin-bottom:4px;">MODE DÉFI CLINIQUE — CLIQUEZ SUR LE BON SYNDROME</span>
+              <div id="m2defi-prompt" style="font-weight:700;color:var(--navy);font-size:13.5px;"></div>
+            </div>
+            <button onclick="nextM2Defi()" class="btn btn-primary">Cas suivant</button>
+          </div>
+          <div id="m2defi-feedback" style="margin-top:8px;font-size:13px;font-weight:600;"></div>
+        </div>
+
+        <div class="grid-12" style="align-items:start;">
+          <!-- Colonne gauche : 6 syndromes cliquables -->
+          <div class="col-4" style="display:flex;flex-direction:column;gap:8px;">
+            <button onclick="handleM2Click('weber')" id="s2-weber" class="btn-pill active">1. Syndrome de Weber (Mésencéphale)</button>
+            <button onclick="handleM2Click('parinaud')" id="s2-parinaud" class="btn-pill">2. Syndrome de Parinaud (Tectum / Pinéale)</button>
+            <button onclick="handleM2Click('wallenberg')" id="s2-wallenberg" class="btn-pill">3. Syndrome de Wallenberg (Bulbe / PICA)</button>
+            <button onclick="handleM2Click('brown')" id="s2-brown" class="btn-pill">4. Brown-Séquard (Hémisection droite)</button>
+            <button onclick="handleM2Click('syringo')" id="s2-syringo" class="btn-pill">5. Syringomyélie (Centromédullaire)</button>
+            <button onclick="handleM2Click('cauda')" id="s2-cauda" class="btn-pill">6. Queue de Cheval (Sous L1–L2)</button>
+
+            <!-- Mini coupe anatomique dynamique -->
+            <div class="soft-blue" style="text-align:center;margin-top:4px;">
+              <div id="m2-cut-title" style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;"></div>
+              <div id="m2-cut-svg"></div>
+            </div>
+          </div>
+
+          <!-- Colonne centrale : Silhouette Corporelle SVG -->
+          <div class="col-4 soft-blue" style="text-align:center;">
+            <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:6px;">Silhouette Corporelle (Droit | Gauche)</div>
+            <svg viewBox="0 0 210 265" style="width:100%;max-width:205px;height:auto;">
+              <!-- Tête -->
+              <circle cx="105" cy="30" r="18" fill="#FFFFFF" stroke="#164773" stroke-width="2"/>
+              <path id="sil-face-r" d="M 105 12 A 18 18 0 0 0 105 48 Z" fill="transparent" style="transition:fill 0.25s;"/>
+              <path id="sil-face-l" d="M 105 12 A 18 18 0 0 1 105 48 Z" fill="transparent" style="transition:fill 0.25s;"/>
+              <!-- Hémicorps Droit (à gauche du schéma) -->
+              <path id="sil-body-r" d="M 104 52 L 76 57 L 50 126 L 62 130 L 80 82 L 80 150 L 74 248 L 91 248 L 99 162 L 104 162 Z" fill="#FFFFFF" stroke="#164773" stroke-width="1.8" style="transition:fill 0.25s;"/>
+              <!-- Hémicorps Gauche (à droite du schéma) -->
+              <path id="sil-body-l" d="M 106 52 L 134 57 L 160 126 L 148 130 L 130 82 L 130 150 L 136 248 L 119 248 L 111 162 L 106 162 Z" fill="#FFFFFF" stroke="#164773" stroke-width="1.8" style="transition:fill 0.25s;"/>
+              <!-- Zone en cape (Syringomyélie) -->
+              <rect id="sil-cape" x="72" y="64" width="66" height="40" rx="6" fill="#B45309" opacity="0" style="transition:opacity 0.25s;"/>
+              <!-- Zone en selle (Queue de cheval) -->
+              <ellipse id="sil-saddle" cx="105" cy="154" rx="22" ry="12" fill="#C62828" opacity="0" style="transition:opacity 0.25s;"/>
+              <!-- Repères D / G -->
+              <text x="48" y="26" font-size="11" font-weight="800" fill="#4B5E71">D</text>
+              <text x="152" y="26" font-size="11" font-weight="800" fill="#4B5E71">G</text>
+            </svg>
+            <!-- Légende des 3 calques -->
+            <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:8px;">
+              <span class="badge" style="background:#164773;color:#FFF;">Moteur / Pyramidal</span>
+              <span class="badge" style="background:#0D7A7E;color:#FFF;">Proprioception / NC</span>
+              <span class="badge" style="background:#B45309;color:#FFF;">Thermo-algique</span>
+              <span class="badge" style="background:#C62828;color:#FFF;">Selle / Lésion</span>
+            </div>
+            <div id="sil-caption" style="font-size:11.5px;color:var(--text-sec);margin-top:8px;font-weight:600;"></div>
+          </div>
+
+          <!-- Colonne droite : Fiche Homolatéral vs Controlatéral + Retentissement -->
+          <div class="col-4" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="soft-blue">
+              <div id="m2-title" style="font-size:14.5px;font-weight:800;color:var(--navy);margin-bottom:8px;"></div>
+              <div style="font-size:12.5px;margin-bottom:6px;"><strong style="color:var(--navy);">Homolatéral :</strong> <span id="m2-homo"></span></div>
+              <div style="font-size:12.5px;"><strong style="color:var(--teal);">Controlatéral :</strong> <span id="m2-contra"></span></div>
+            </div>
+            <div class="soft-teal">
+              <div style="font-size:11.5px;font-weight:800;color:var(--teal);text-transform:uppercase;margin-bottom:4px;">Retentissement sur les autres systèmes</div>
+              <div id="m2-retent" style="font-size:12.5px;"></div>
+            </div>
+            <div class="soft-red">
+              <div style="font-size:11.5px;font-weight:800;color:var(--red);text-transform:uppercase;margin-bottom:4px;">Pièges QCM</div>
+              <div id="m2-trap" style="font-size:12.5px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vérification Express QCM Module 2 -->
+      <div class="card" id="qcm-wrap-2"></div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 3 : RACHIS, RESPIRATION & RÉFLEXES (C1 -> S1)
+         ===================================================================== -->
+    <section id="pane-3" class="mod-pane hidden" style="display:flex;flex-direction:column;gap:18px;">
+      <div class="card">
+        <h2 class="sec-h2" style="margin-bottom:4px;">3. Étages Rachidiens, Respiration, Réflexes &amp; Courbe de Guiot</h2>
+        <div style="font-size:12.5px;color:var(--text-sec);margin-bottom:14px;">Cliquez sur un étage de la colonne vertébrale pour voir le retentissement respiratoire/autonome et tester les réflexes (ROT et Babinski).</div>
+
+        <div class="grid-12" style="align-items:start;">
+          <!-- Colonne vertébrale SVG cliquable -->
+          <div class="col-4 soft-blue" style="text-align:center;">
+            <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px;">Colonne Vertébrale Interactive</div>
+            <svg viewBox="0 0 250 330" style="width:100%;max-width:240px;height:auto;user-select:none;">
+              <!-- Moelle épinière -->
+              <rect x="28" y="18" width="12" height="212" rx="6" fill="#0D7A7E" opacity="0.28" stroke="#0D7A7E" stroke-width="1.6"/>
+              <!-- Racines Queue de cheval -->
+              <line x1="34" y1="230" x2="25" y2="302" stroke="#4B5E71" stroke-width="1.6"/>
+              <line x1="34" y1="230" x2="34" y2="306" stroke="#4B5E71" stroke-width="1.6"/>
+              <line x1="34" y1="230" x2="43" y2="302" stroke="#4B5E71" stroke-width="1.6"/>
+              <!-- Ligne repère L1-L2 -->
+              <line x1="10" y1="232" x2="242" y2="232" stroke="#C62828" stroke-width="1.2" stroke-dasharray="4 3"/>
+              <text x="148" y="244" text-anchor="middle" font-size="9.5" font-weight="800" fill="#C62828">Fin de la moelle : L1–L2 (JAMAIS L3)</text>
+
+              <!-- 6 étages cliquables -->
+              <g class="svg-node" onclick="selectSpine('C1C3')">
+                <rect id="sp-C1C3" class="node-bg" x="56" y="14" width="184" height="36" rx="6" fill="#164773" stroke="#164773" stroke-width="1.5"/>
+                <text id="spt-C1C3" x="66" y="30" font-size="11.5" font-weight="800" fill="#FFF">C1–C3 (Cervical haut)</text>
+                <text id="sps-C1C3" x="66" y="43" font-size="9.5" fill="#D8E2EC">Au-dessus de C4 — Phrénique</text>
+              </g>
+              <g class="svg-node" onclick="selectSpine('C5C6')">
+                <rect id="sp-C5C6" class="node-bg" x="56" y="57" width="184" height="36" rx="6" fill="#FFF" stroke="#D8E2EC" stroke-width="1.5"/>
+                <text id="spt-C5C6" x="66" y="73" font-size="11.5" font-weight="800" fill="#1A2634">C5–C6 (Cervical bas)</text>
+                <text id="sps-C5C6" x="66" y="86" font-size="9.5" fill="#4B5E71">Tear Drop C5 / Diaphragme C6</text>
+              </g>
+              <g class="svg-node" onclick="selectSpine('C7')">
+                <rect id="sp-C7" class="node-bg" x="56" y="100" width="184" height="36" rx="6" fill="#FFF" stroke="#D8E2EC" stroke-width="1.5"/>
+                <text id="spt-C7" x="66" y="116" font-size="11.5" font-weight="800" fill="#1A2634">C7 (Neurinome / Hernie)</text>
+                <text id="sps-C7" x="66" y="129" font-size="9.5" fill="#4B5E71">Extension coude &amp; Tricipital</text>
+              </g>
+              <g class="svg-node" onclick="selectSpine('D4')">
+                <rect id="sp-D4" class="node-bg" x="56" y="143" width="184" height="36" rx="6" fill="#FFF" stroke="#D8E2EC" stroke-width="1.5"/>
+                <text id="spt-D4" x="66" y="159" font-size="11.5" font-weight="800" fill="#1A2634">D4 (Thoracique)</text>
+                <text id="sps-D4" x="66" y="172" font-size="9.5" fill="#4B5E71">Niveau mamelonnaire / RCA</text>
+              </g>
+              <g class="svg-node" onclick="selectSpine('L1L2')">
+                <rect id="sp-L1L2" class="node-bg" x="56" y="186" width="184" height="36" rx="6" fill="#FFF" stroke="#D8E2EC" stroke-width="1.5"/>
+                <text id="spt-L1L2" x="66" y="202" font-size="11.5" font-weight="800" fill="#1A2634">L1–L2 (Cône terminal)</text>
+                <text id="sps-L1L2" x="66" y="215" font-size="9.5" fill="#4B5E71">Mixte central + périphérique</text>
+              </g>
+              <g class="svg-node" onclick="selectSpine('L5S1')">
+                <rect id="sp-L5S1" class="node-bg" x="56" y="256" width="184" height="38" rx="6" fill="#FFF" stroke="#D8E2EC" stroke-width="1.5"/>
+                <text id="spt-L5S1" x="66" y="272" font-size="11.5" font-weight="800" fill="#1A2634">L5–S1 (Queue de cheval)</text>
+                <text id="sps-L5S1" x="66" y="286" font-size="9.5" fill="#4B5E71">Steppage L5 / Périphérique pur</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 3 Widgets synchronisés -->
+          <div class="col-8" style="display:flex;flex-direction:column;gap:14px;">
+            <!-- Widget 1 : Moniteur Respiratoire & Autonome -->
+            <div class="soft-teal">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+                <div id="sp-title" style="font-size:15px;font-weight:800;color:var(--navy);"></div>
+                <span id="sp-badge" class="badge badge-red"></span>
+              </div>
+              <div class="grid-2" style="gap:10px;margin-bottom:10px;">
+                <div style="background:#FFF;border:1px solid var(--border);border-radius:7px;padding:9px 11px;">
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:5px;">
+                    <span>Diaphragme (Phrénique C3–C5)</span>
+                    <span id="sp-dia-lbl" style="color:var(--red);"></span>
+                  </div>
+                  <div style="height:10px;background:#EDF3F8;border-radius:5px;overflow:hidden;">
+                    <div id="sp-dia-bar" style="height:100%;width:100%;background:var(--teal);border-radius:5px;" class="resp-anim"></div>
+                  </div>
+                </div>
+                <div style="background:#FFF;border:1px solid var(--border);border-radius:7px;padding:9px 11px;">
+                  <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:5px;">
+                    <span>Muscles Intercostaux</span>
+                    <span id="sp-int-lbl" style="color:var(--teal);"></span>
+                  </div>
+                  <div style="height:10px;background:#EDF3F8;border-radius:5px;overflow:hidden;">
+                    <div id="sp-int-bar" style="height:100%;width:100%;background:var(--navy);border-radius:5px;" class="resp-anim"></div>
+                  </div>
+                </div>
+              </div>
+              <div id="sp-detail" style="font-size:13px;color:var(--text-main);"></div>
+            </div>
+
+            <!-- Widget 2 : Banc d'Examen des Réflexes -->
+            <div class="grid-2" style="gap:12px;">
+              <div class="soft-blue">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:12.5px;font-weight:800;color:var(--navy);">Examen des ROT</span>
+                  <button onclick="strikeROT()" class="btn btn-primary" style="padding:5px 10px;font-size:11.5px;">Percuter le ROT</button>
+                </div>
+                <svg viewBox="0 0 210 95" style="width:100%;height:86px;background:#FFF;border:1px solid var(--border);border-radius:7px;">
+                  <!-- Cuisse + Jambe -->
+                  <line x1="25" y1="36" x2="95" y2="36" stroke="#164773" stroke-width="10" stroke-linecap="round"/>
+                  <g id="rot-leg" style="transform-origin:95px 36px;transition:transform 0.25s ease;">
+                    <line x1="95" y1="36" x2="95" y2="82" stroke="#0D7A7E" stroke-width="9" stroke-linecap="round"/>
+                    <line x1="95" y1="82" x2="112" y2="82" stroke="#0D7A7E" stroke-width="7" stroke-linecap="round"/>
+                  </g>
+                  <!-- Marteau réflexe -->
+                  <g id="rot-hammer" style="transform-origin:150px 18px;transition:transform 0.16s ease;">
+                    <line x1="150" y1="18" x2="115" y2="48" stroke="#4B5E71" stroke-width="3"/>
+                    <polygon points="108,42 122,52 110,58" fill="#C62828"/>
+                  </g>
+                  <text id="rot-res-svg" x="155" y="76" text-anchor="middle" font-size="10.5" font-weight="800" fill="#164773">Prêt</text>
+                </svg>
+                <div id="rot-txt" style="font-size:12px;color:var(--text-sec);margin-top:6px;">Cliquez sur « Percuter le ROT » pour tester la réponse.</div>
+              </div>
+
+              <div class="soft-blue">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                  <span style="font-size:12.5px;font-weight:800;color:var(--navy);">Test du RCP (Babinski)</span>
+                  <button onclick="testBabinski()" class="btn btn-teal" style="padding:5px 10px;font-size:11.5px;">Tester le RCP</button>
+                </div>
+                <svg viewBox="0 0 210 95" style="width:100%;height:86px;background:#FFF;border:1px solid var(--border);border-radius:7px;">
+                  <!-- Pied de profil -->
+                  <path d="M 30 68 Q 70 72, 125 65 L 132 54 Q 95 45, 58 34 L 30 34 Z" fill="#EDF3F8" stroke="#164773" stroke-width="2"/>
+                  <!-- Gros orteil animé -->
+                  <g id="bab-toe" style="transform-origin:128px 59px;transition:transform 0.35s ease;">
+                    <ellipse cx="145" cy="59" rx="16" ry="7" fill="#0D7A7E"/>
+                  </g>
+                  <!-- Pointe mousse -->
+                  <path id="bab-stroke" d="M 42 74 Q 88 78, 122 68" fill="none" stroke="#B45309" stroke-width="2.5" stroke-dasharray="4 3" opacity="0"/>
+                  <text id="bab-res-svg" x="105" y="20" text-anchor="middle" font-size="10.5" font-weight="800" fill="#164773">Prêt</text>
+                </svg>
+                <div id="bab-txt" style="font-size:12px;color:var(--text-sec);margin-top:6px;">Cliquez sur « Tester le RCP » pour stimuler la plante du pied.</div>
+              </div>
+            </div>
+
+            <!-- Widget 3 : Courbe de Guiot -->
+            <div class="soft-blue">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <span style="font-size:13px;font-weight:800;color:var(--navy);">Courbe de Guiot — Compression Médullaire Lente (Stades 1 à 5)</span>
+                <span id="guiot-badge" class="badge badge-green">Stade 1 : Réversible</span>
+              </div>
+              <input id="guiot-slider" type="range" min="1" max="5" step="1" value="1" class="clin-slider" oninput="updateGuiot()" style="margin-bottom:10px;"/>
+              <div class="grid-2" style="align-items:center;gap:12px;">
+                <svg viewBox="0 0 280 95" style="width:100%;height:auto;background:#FFF;border:1px solid var(--border);border-radius:7px;">
+                  <rect x="20" y="8" width="186" height="68" fill="#EAF6EF"/>
+                  <rect x="206" y="8" width="64" height="68" fill="#FDECEC"/>
+                  <line x1="206" y1="8" x2="206" y2="76" stroke="#C62828" stroke-width="1.5" stroke-dasharray="4 3"/>
+                  <path d="M 28 68 Q 95 62, 150 40 T 250 18" fill="none" stroke="#164773" stroke-width="2.6"/>
+                  <circle id="guiot-dot" cx="35" cy="67" r="6" fill="#1E7E4A" stroke="#FFF" stroke-width="2"/>
+                  <text x="113" y="88" text-anchor="middle" font-size="9" font-weight="700" fill="#1E7E4A">Stades 1–4 : RÉVERSIBLES (Urgence IRM)</text>
+                  <text x="238" y="88" text-anchor="middle" font-size="9" font-weight="700" fill="#C62828">Stade 5</text>
+                </svg>
+                <div style="font-size:12.5px;">
+                  <div id="guiot-stage-txt" style="font-weight:800;color:var(--navy);margin-bottom:4px;"></div>
+                  <div style="color:var(--text-sec);">Rappel QCM : le <strong>choc spinal</strong> survient uniquement après un traumatisme aigu, <strong>JAMAIS</strong> dans une compression médullaire lente.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vérification Express QCM Module 3 -->
+      <div class="card" id="qcm-wrap-3"></div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 4 : LABO HIC, MONRO-KELLIE & MONITEUR RÉA (TEMPS RÉEL)
+         ===================================================================== -->
+    <section id="pane-4" class="mod-pane hidden" style="display:flex;flex-direction:column;gap:18px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <div>
+            <h2 class="sec-h2">4. Labo HIC, Monro-Kellie &amp; Moniteur de Réanimation</h2>
+            <div style="font-size:12.5px;color:var(--text-sec);">Faites varier ΔV, PAM et PaCO₂ en direct pour déclencher la courbe de Langfitt, les engagements et la triade de Cushing.</div>
+          </div>
+          <button onclick="resetHIC()" class="btn">Réinitialiser le patient</button>
+        </div>
+
+        <div class="grid-12" style="align-items:start;">
+          <!-- Gauche : Curseurs + Monro-Kellie + Langfitt + Actions -->
+          <div class="col-7" style="display:flex;flex-direction:column;gap:14px;">
+            <!-- 3 Curseurs -->
+            <div class="soft-blue grid-3" style="gap:14px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;">
+                  <span>Volume ΔV</span><span id="hic-v-lbl" style="color:var(--navy);">15 mL</span>
+                </div>
+                <input id="hic-v" type="range" min="0" max="100" value="15" class="clin-slider" oninput="updateHIC()"/>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;">
+                  <span>PAM</span><span id="hic-pam-lbl" style="color:var(--navy);">90 mmHg</span>
+                </div>
+                <input id="hic-pam" type="range" min="60" max="140" value="90" class="clin-slider" oninput="updateHIC()"/>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:5px;">
+                  <span>PaCO₂ (Vasodilat.)</span><span id="hic-co2-lbl" style="color:var(--teal);">40 mmHg</span>
+                </div>
+                <input id="hic-co2" type="range" min="25" max="65" value="40" class="clin-slider" oninput="updateHIC()"/>
+              </div>
+            </div>
+
+            <!-- Monro-Kellie + Langfitt -->
+            <div class="grid-2" style="gap:12px;">
+              <div class="soft-blue">
+                <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:8px;">Boîte Crânienne (Monro-Kellie)</div>
+                <div style="display:flex;height:30px;border-radius:6px;overflow:hidden;border:1px solid var(--border-strong);margin-bottom:10px;">
+                  <div id="mk-brain" style="width:70%;background:#164773;color:#FFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:width 0.2s;">Cerveau</div>
+                  <div id="mk-csf" style="width:15%;background:#0D7A7E;color:#FFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:width 0.2s;">LCR</div>
+                  <div id="mk-blood" style="width:15%;background:#4B5E71;color:#FFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:width 0.2s;">Sang</div>
+                  <div id="mk-mass" style="width:0%;background:#C62828;color:#FFF;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;transition:width 0.2s;">ΔV</div>
+                </div>
+                <div id="mk-note" style="font-size:12px;color:var(--text-sec);">Compensation spatiale active : chasse du LCR et du sang veineux.</div>
+              </div>
+
+              <div class="soft-blue">
+                <div style="font-size:12px;font-weight:800;color:var(--navy);margin-bottom:4px;">Courbe de Langfitt (ΔV / PIC)</div>
+                <svg viewBox="0 0 280 145" style="width:100%;height:auto;background:#FFF;border:1px solid var(--border);border-radius:6px;">
+                  <rect x="30" y="8" width="96" height="106" fill="#EAF6EF"/>
+                  <rect x="126" y="8" width="46" height="106" fill="#FEF5E7"/>
+                  <rect x="172" y="8" width="96" height="106" fill="#FDECEC"/>
+                  <line x1="30" y1="114" x2="268" y2="114" stroke="#1A2634" stroke-width="1.4"/>
+                  <line x1="30" y1="8" x2="30" y2="114" stroke="#1A2634" stroke-width="1.4"/>
+                  <line x1="30" y1="94" x2="268" y2="94" stroke="#C62828" stroke-width="1.2" stroke-dasharray="4 3"/>
+                  <text x="35" y="90" font-size="8.5" font-weight="700" fill="#C62828">Seuil HIC = 15 mmHg</text>
+                  <path id="lang-path" d="" fill="none" stroke="#164773" stroke-width="2.6"/>
+                  <circle id="lang-dot" cx="65" cy="100" r="5.5" fill="#C62828" stroke="#FFF" stroke-width="1.8"/>
+                  <text x="150" y="134" text-anchor="middle" font-size="9" font-weight="700" fill="#4B5E71">Volume ΔV (PAS le temps !)</text>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Boutons d'Action Clinique -->
+            <div class="soft-teal">
+              <div style="font-size:12px;font-weight:800;color:var(--teal);text-transform:uppercase;margin-bottom:8px;">Conduite à tenir active (cliquez pour agir sur le patient)</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <button id="act-head" onclick="toggleHead30()" class="btn">Surélever tête à 30°</button>
+                <button onclick="actMannitol()" class="btn btn-teal">Osmothérapie (Mannitol / SSH)</button>
+                <button onclick="actIntub()" class="btn btn-primary">Intubation + Normocapnie (GCS &le; 8)</button>
+                <button onclick="actCortico()" class="btn">Corticoïdes (si œdème tumoral)</button>
+                <button onclick="actGlucose()" class="btn btn-danger">Perfuser Sérum Glucosé (Piège)</button>
+                <button onclick="actPL()" class="btn btn-danger">Faire une Ponction Lombaire (Piège)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Droite : Moniteur Patient Temps Réel (ECG Canvas + Paramètres + Pupilles) -->
+          <div class="col-5 card" style="background:var(--bg-soft-blue);padding:15px;display:flex;flex-direction:column;gap:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:13px;font-weight:800;color:var(--navy);">Moniteur de Réanimation (Temps Réel)</span>
+              <span id="hic-phase-badge" class="badge badge-green">Phase I : Compensation</span>
+            </div>
+
+            <!-- ECG Canvas -->
+            <div style="background:#FFFFFF;border:1px solid var(--border);border-radius:8px;padding:8px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;margin-bottom:4px;">
+                <span style="color:var(--teal);">Tracé ECG continu</span>
+                <span id="hic-hr-lbl" style="color:var(--green);">FC : 72 bpm</span>
+              </div>
+              <canvas id="ecgCanvas" width="380" height="68" style="width:100%;height:68px;display:block;"></canvas>
+            </div>
+
+            <!-- 4 Métriques -->
+            <div class="grid-2" style="gap:8px;">
+              <div style="background:#FFF;border:1px solid var(--border);border-radius:7px;padding:9px;text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-sec);">PIC</div>
+                <div id="hic-pic-val" style="font-size:20px;font-weight:800;color:var(--green);">10 mmHg</div>
+              </div>
+              <div style="background:#FFF;border:1px solid var(--border);border-radius:7px;padding:9px;text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-sec);">PPC = PAM &minus; PIC</div>
+                <div id="hic-ppc-val" style="font-size:20px;font-weight:800;color:var(--navy);">80 mmHg</div>
+              </div>
+              <div style="background:#FFF;border:1px solid var(--border);border-radius:7px;padding:9px;text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-sec);">Tension Artérielle</div>
+                <div id="hic-ta-val" style="font-size:14px;font-weight:800;color:var(--navy);">120/75 mmHg</div>
+              </div>
+              <div style="background:#FFF;border:1px solid var(--border);border-radius:7px;padding:9px;text-align:center;">
+                <div style="font-size:11px;font-weight:700;color:var(--text-sec);">Respiration</div>
+                <div id="hic-resp-val" style="font-size:13px;font-weight:800;color:var(--teal);">Eupnéique (16/m)</div>
+              </div>
+            </div>
+
+            <!-- Pupilles en direct -->
+            <div style="background:#FFF;border:1px solid var(--border);border-radius:8px;padding:10px;display:flex;align-items:center;gap:12px;">
+              <svg viewBox="0 0 130 46" width="108" height="38" style="flex-shrink:0;">
+                <ellipse cx="32" cy="23" rx="24" ry="15" fill="#F4F7FA" stroke="#164773" stroke-width="1.8"/>
+                <circle cx="32" cy="23" r="10" fill="#0D7A7E"/>
+                <circle id="hic-pup-r" cx="32" cy="23" r="4.5" fill="#1A2634" style="transition:r 0.3s;"/>
+                <ellipse cx="98" cy="23" rx="24" ry="15" fill="#F4F7FA" stroke="#164773" stroke-width="1.8"/>
+                <circle cx="98" cy="23" r="10" fill="#0D7A7E"/>
+                <circle id="hic-pup-l" cx="98" cy="23" r="4.5" fill="#1A2634" style="transition:r 0.3s;"/>
+              </svg>
+              <div id="hic-pup-txt" style="font-size:12px;font-weight:600;color:var(--text-main);">Pupilles isocores et réactives.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vérification Express QCM Module 4 -->
+      <div class="card" id="qcm-wrap-4"></div>
+    </section>
+
+    <!-- =====================================================================
+         MODULE 5 : SYNAPSE JNM & CIRCUIT DU LCR
+         ===================================================================== -->
+    <section id="pane-5" class="mod-pane hidden" style="display:flex;flex-direction:column;gap:18px;">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <h2 class="sec-h2" style="margin:0;">5. Synapse JNM &amp; Hydrodynamique du LCR</h2>
+          <div class="subtab-wrap">
+            <button onclick="switchM5Sub('jnm')" id="sub5-jnm" class="subtab-btn active">5A. Synapse JNM &amp; Myasthénie</button>
+            <button onclick="switchM5Sub('lcr')" id="sub5-lcr" class="subtab-btn">5B. Circuit du LCR &amp; Hydrocéphalie</button>
+          </div>
+        </div>
+
+        <!-- 5A : SYNAPSE JNM -->
+        <div id="m5-jnm">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:14px;">
+            <button onclick="selectJNM('normal')" id="jb-normal" class="btn-pill active">1. Normal</button>
+            <button onclick="selectJNM('mg')" id="jb-mg" class="btn-pill">2. Myasthénie (Post-syn.)</button>
+            <button onclick="selectJNM('chol')" id="jb-chol" class="btn-pill">3. Crise Cholinergique</button>
+            <button onclick="selectJNM('lems')" id="jb-lems" class="btn-pill">4. Lambert-Eaton (VGCC)</button>
+            <button onclick="selectJNM('botu')" id="jb-botu" class="btn-pill">5. Botulisme (SNARE)</button>
+          </div>
+
+          <div class="grid-12" style="align-items:start;">
+            <!-- Gauche : Synapse + ENMG + Tests paupière -->
+            <div class="col-7" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="soft-blue" style="padding:12px;">
+                <svg viewBox="0 0 380 175" style="width:100%;height:auto;">
+                  <path d="M 65 8 L 315 8 L 315 54 Q 315 74, 285 74 L 95 74 Q 65 74, 65 54 Z" fill="#EDF3F8" stroke="#164773" stroke-width="2"/>
+                  <text x="190" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#164773">Terminaison Pré-synaptique (ACh + SNARE)</text>
+                  <rect id="j-vgcc-l" x="80" y="64" width="24" height="12" rx="2" fill="#1E7E4A" stroke="#164773"/>
+                  <rect id="j-vgcc-r" x="276" y="64" width="24" height="12" rx="2" fill="#1E7E4A" stroke="#164773"/>
+                  <text x="92" y="59" text-anchor="middle" font-size="8.5" font-weight="800" fill="#164773">VGCC</text>
+                  <text x="288" y="59" text-anchor="middle" font-size="8.5" font-weight="800" fill="#164773">VGCC</text>
+                  <g id="j-ach-layer"></g>
+                  <rect x="28" y="126" width="324" height="42" rx="6" fill="#EBF6F6" stroke="#0D7A7E" stroke-width="2"/>
+                  <text x="190" y="156" text-anchor="middle" font-size="11" font-weight="800" fill="#0D7A7E">Plaque Motrice Post-synaptique (Récepteurs RACh)</text>
+                  <g id="j-rec-layer"></g>
+                </svg>
+              </div>
+
+              <!-- Boutons Examens actifs -->
+              <div class="grid-2" style="gap:8px;">
+                <button onclick="runENMG('3hz')" class="btn btn-primary">Stimuler ENMG 3 Hz</button>
+                <button onclick="runENMG('50hz')" class="btn btn-teal">Stimuler 20–50 Hz / Effort</button>
+                <button onclick="runLidTest('ice')" class="btn">Test au Glaçon (4 min)</button>
+                <button onclick="runLidTest('walker')" class="btn">Épreuve de Mary Walker</button>
+              </div>
+
+              <!-- Résultats ENMG + Paupière SVG -->
+              <div class="grid-2" style="gap:12px;">
+                <div class="soft-blue">
+                  <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">Potentiels ENMG (R1 &rarr; R5)</div>
+                  <svg id="j-enmg-svg" viewBox="0 0 220 75" style="width:100%;height:74px;background:#FFF;border:1px solid var(--border);border-radius:6px;"></svg>
+                  <div id="j-enmg-lbl" style="font-size:11.5px;font-weight:700;color:var(--teal);margin-top:5px;"></div>
+                </div>
+                <div class="soft-blue" style="text-align:center;">
+                  <div style="font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:6px;">Paupière (Ptosis interactif)</div>
+                  <svg viewBox="0 0 180 75" style="width:100%;height:74px;background:#FFF;border:1px solid var(--border);border-radius:6px;">
+                    <ellipse cx="90" cy="40" rx="46" ry="23" fill="#F4F7FA" stroke="#164773" stroke-width="2"/>
+                    <circle cx="90" cy="40" r="15" fill="#0D7A7E"/>
+                    <circle cx="90" cy="40" r="6" fill="#1A2634"/>
+                    <rect id="j-eyelid" x="42" y="15" width="96" height="12" rx="4" fill="#D8E2EC" stroke="#164773" stroke-width="1.4" style="transition:height 0.35s ease;"/>
+                  </svg>
+                  <div id="j-lid-lbl" style="font-size:11.5px;font-weight:700;color:var(--navy);margin-top:5px;">Cliquez sur Glaçon ou Mary Walker</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Droite : Retentissement & Tableau Crise Myasthénique vs Cholinergique -->
+            <div class="col-5" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="soft-teal">
+                <div id="j-title" style="font-size:14.5px;font-weight:800;color:var(--navy);margin-bottom:6px;"></div>
+                <div id="j-desc" style="font-size:12.5px;color:var(--text-main);"></div>
+              </div>
+              <table class="clin-table">
+                <thead>
+                  <tr><th>Critère</th><th>Crise Myasthénique</th><th>Crise Cholinergique</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Signes</strong></td>
+                    <td>Faiblesse, dysphagie, détresse resp. (CV &lt; 15–20 mL/kg)</td>
+                    <td>Orage muscarinique (bradycardie, bronchorrhée, sueurs, diarrhée) + fasciculations</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Urgence</strong></td>
+                    <td>Réa + IgIV ou Plasmaphérèses</td>
+                    <td>Arrêt anticholinestérasiques + <strong>Atropine</strong> (JAMAIS Prostigmine)</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="soft-red" style="font-size:12px;">
+                <strong>Rappel QCM :</strong> Les Ac anti-RACh / anti-MuSK sont dosés dans le <strong>sérum</strong>, <strong>JAMAIS dans le LCR</strong>. Pupilles et ROT restent normaux dans la myasthénie.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5B : CIRCUIT DU LCR -->
+        <div id="m5-lcr" class="hidden">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;margin-bottom:14px;">
+            <button onclick="selectLCR('normal')" id="lb-normal" class="btn-pill active">1. Circulation normale</button>
+            <button onclick="selectLCR('sylvius')" id="lb-sylvius" class="btn-pill">2. Sténose Aqueduc Sylvius</button>
+            <button onclick="selectLCR('v4')" id="lb-v4" class="btn-pill">3. Tumeur FCP / V4 / Dandy-W.</button>
+            <button onclick="selectLCR('pacchioni')" id="lb-pacchioni" class="btn-pill">4. Granulations Pacchioni</button>
+          </div>
+
+          <div class="grid-12" style="align-items:start;">
+            <div class="col-6 soft-blue" style="text-align:center;">
+              <svg viewBox="0 0 340 285" style="width:100%;max-width:345px;height:auto;">
+                <rect x="55" y="8" width="230" height="24" rx="6" fill="#164773"/>
+                <text x="170" y="24" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFF">Sinus Veineux Duraux (Résorption)</text>
+                <circle id="l-pac" cx="170" cy="46" r="10" fill="#EAF6EF" stroke="#1E7E4A" stroke-width="2"/>
+                <text x="260" y="49" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4B5E71">Granulations Pacchioni</text>
+
+                <ellipse id="l-vl" cx="170" cy="92" rx="56" ry="20" fill="#EDF3F8" stroke="#164773" stroke-width="2.2" style="transition:all 0.35s ease;"/>
+                <text x="170" y="90" text-anchor="middle" font-size="10.5" font-weight="800" fill="#164773">Ventricules Latéraux (VL)</text>
+                <text x="170" y="102" text-anchor="middle" font-size="8.5" fill="#4B5E71">Plexus Choroïdes (70–80 %)</text>
+
+                <line x1="170" y1="112" x2="170" y2="134" stroke="#0D7A7E" stroke-width="3" class="flow-on"/>
+                <text x="218" y="126" font-size="9" font-weight="600" fill="#4B5E71">Trous de Monro</text>
+
+                <ellipse id="l-v3" cx="170" cy="150" rx="30" ry="14" fill="#EDF3F8" stroke="#164773" stroke-width="2.2" style="transition:all 0.35s ease;"/>
+                <text x="170" y="154" text-anchor="middle" font-size="10.5" font-weight="800" fill="#164773">V3</text>
+
+                <line x1="170" y1="164" x2="170" y2="194" stroke="#0D7A7E" stroke-width="3" class="flow-on"/>
+                <text x="228" y="182" font-size="9" font-weight="600" fill="#4B5E71">Aqueduc de Sylvius</text>
+
+                <polygon id="l-v4" points="170,194 200,216 170,238 140,216" fill="#EDF3F8" stroke="#164773" stroke-width="2.2" style="transition:all 0.35s ease;"/>
+                <text x="170" y="220" text-anchor="middle" font-size="10.5" font-weight="800" fill="#164773">V4</text>
+
+                <path d="M 170 238 L 170 264 L 36 264 L 36 46 L 158 46" fill="none" stroke="#0D7A7E" stroke-width="2.6" class="flow-on"/>
+                <text x="170" y="279" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4B5E71">Magendie &amp; Luschka &rarr; Espaces Sous-Arachnoïdiens</text>
+
+                <!-- Obstacles -->
+                <g id="l-blk-syl" class="hidden"><line x1="150" y1="179" x2="190" y2="179" stroke="#C62828" stroke-width="5"/><text x="106" y="183" font-size="9.5" font-weight="800" fill="#C62828">STÉNOSE</text></g>
+                <g id="l-blk-v4" class="hidden"><line x1="150" y1="248" x2="190" y2="248" stroke="#C62828" stroke-width="5"/><text x="102" y="252" font-size="9.5" font-weight="800" fill="#C62828">OBSTACLE V4</text></g>
+                <g id="l-blk-pac" class="hidden"><circle cx="170" cy="46" r="14" fill="none" stroke="#C62828" stroke-width="3.5"/><text x="102" y="50" font-size="9.5" font-weight="800" fill="#C62828">FIBROSE</text></g>
+              </svg>
+            </div>
+
+            <div class="col-6" style="display:flex;flex-direction:column;gap:12px;">
+              <div class="soft-blue">
+                <div id="l-title" style="font-size:15px;font-weight:800;color:var(--navy);margin-bottom:5px;"></div>
+                <div id="l-mech" style="font-size:13px;margin-bottom:6px;"></div>
+                <div style="font-size:12.5px;"><strong style="color:var(--teal);">Indice d'Evans (TDM) :</strong> <span id="l-evans"></span></div>
+              </div>
+              <div class="soft-teal" style="font-size:12.5px;display:flex;flex-direction:column;gap:6px;">
+                <div><strong>Nourrisson :</strong> Macrocrânie (PC &gt; +2 DS), fontanelle antérieure bombante, regard en coucher de soleil, ETF.</div>
+                <div><strong>Adulte âgé (HPN) :</strong> Triade de Hakim &amp; Adams (marche + mémoire + incontinence), FO normal, PL soustractive.</div>
+                <div><strong>Traitement de choix :</strong> <span id="l-tx" style="font-weight:800;color:var(--green);"></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vérification Express QCM Module 5 -->
+      <div class="card" id="qcm-wrap-5"></div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       GESTION GLOBALE DES ONGLETS & ALERTES
+       ========================================================================= */
+    let currentTab = 1;
+    let toastTimer = null;
+
+    function showAlert(title, body) {
+      document.getElementById('alertToastTitle').textContent = title;
+      document.getElementById('alertToastBody').textContent = body;
+      document.getElementById('alertToast').classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(closeAlert, 8000);
+    }
+    function closeAlert() { document.getElementById('alertToast').classList.add('hidden'); }
+
+    function switchTab(num) {
+      currentTab = num;
+      for (let i = 1; i <= 5; i++) {
+        document.getElementById('tab-' + i).classList.toggle('active', i === num);
+        document.getElementById('pane-' + i).classList.toggle('hidden', i !== num);
+      }
+      const btn = document.getElementById('globalDefiBtn');
+      btn.style.visibility = (num === 1 || num === 2) ? 'visible' : 'hidden';
+    }
+
+    function triggerGlobalDefi() {
+      if (currentTab === 1) toggleVisualDefi();
+      else if (currentTab === 2) toggleM2Defi();
+    }
+
+    /* =========================================================================
+       MOTEUR DE VÉRIFICATION EXPRESS QCM (SANS CHRONOMÈTRE)
+       ========================================================================= */
+    const qcmBank = {
+      1: {
+        stem: 'Vérification Express — Voies Visuelles & Pupilles :',
+        items: [
+          { t: 'Une HLH gauche correspond à une lésion rétro-chiasmatique droite', ok: true },
+          { t: 'Une compression du chiasma optique (adénome) donne une hémianopsie bitemporale', ok: true },
+          { t: 'Une mydriase unilatérale aréactive impose une ponction lombaire avant le scanner', ok: false },
+          { t: 'Dans le signe d’Argyll-Robertson, le RPM est aboli mais l’accommodation est conservée', ok: true },
+          { t: 'L’infarctus de l’ACP donne une HLH controlatérale associée à une hémiplégie massive', ok: false }
+        ],
+        exp: 'HLH gauche = lésion droite. Mydriase unilatérale aréactive = engagement temporal → PL formellement interdite avant TDM. Infarctus ACP = HLH SANS déficit moteur.'
+      },
+      2: {
+        stem: 'Vérification Express — Tronc Cérébral & Moelle :',
+        items: [
+          { t: 'Le syndrome de Wallenberg (PICA) ne comporte pas de syndrome pyramidal au premier plan', ok: true },
+          { t: 'Le syndrome de Brown-Séquard associe un Babinski homolatéral et une perte thermo-algique controlatérale', ok: true },
+          { t: 'Le syndrome de la queue de cheval se manifeste par un signe de Babinski bilatéral', ok: false },
+          { t: 'Le syndrome syringomyélique respecte la sensibilité proprioceptive et le tact', ok: true },
+          { t: 'Le syndrome de Weber siège dans la protubérance', ok: false }
+        ],
+        exp: 'Weber = mésencéphale (III homolatéral + hémiplégie controlatérale). Queue de cheval = syndrome périphérique pur (JAMAIS de Babinski).'
+      },
+      3: {
+        stem: 'Vérification Express — Rachis, Respiration & Courbe de Guiot :',
+        items: [
+          { t: 'La moelle épinière se termine au niveau L1–L2 (jamais en L3)', ok: true },
+          { t: 'Une lésion médullaire en C6 épargne le diaphragme mais paralyse les intercostaux', ok: true },
+          { t: 'Dans la courbe de Guiot, les stades 1 à 4 sont réversibles et le stade 5 (flasque) est irréversible', ok: true },
+          { t: 'Le choc spinal survient typiquement dans la compression médullaire lente', ok: false },
+          { t: 'L’IRM médullaire est l’examen de choix en urgence devant une compression médullaire', ok: true }
+        ],
+        exp: 'Le nerf phrénique naît en C3–C5 (atteint si lésion > C4, épargné en C6). Le choc spinal est propre aux traumatismes aigus.'
+      },
+      4: {
+        stem: 'Vérification Express — Hypertension Intracrânienne (HIC) :',
+        items: [
+          { t: 'La courbe de Langfitt relie le volume intracrânien additionnel (ΔV) à la PIC (pas le temps)', ok: true },
+          { t: 'La PaCO₂ est un puissant vasodilatateur cérébral qui élève la PIC en cas d’hypercapnie', ok: true },
+          { t: 'La triade de Cushing (HTA, bradycardie, bradypnée) correspond à la phase I de compensation', ok: false },
+          { t: 'Le sérum glucosé est contre-indiqué car hypotonique (aggrave l’œdème cérébral)', ok: true },
+          { t: 'Le nerf VI est comprimé dans le canal de Dorello lors d’une HIC', ok: true }
+        ],
+        exp: 'Cushing = phase III de décompensation (JAMAIS phase I). PPC = PAM − PIC : maintenir la PAM et éviter toute hypotension ou soluté hypotonique.'
+      },
+      5: {
+        stem: 'Vérification Express — Synapse JNM & Circuit du LCR :',
+        items: [
+          { t: 'Dans la myasthénie, le test au glaçon améliore le ptosis tandis que Mary Walker l’aggrave', ok: true },
+          { t: 'Les anticorps anti-RACh sont dosés dans le sérum (jamais dans le LCR)', ok: true },
+          { t: 'Une sténose de l’aqueduc de Sylvius provoque une hydrocéphalie triventriculaire', ok: true },
+          { t: 'L’indice d’Evans pathologique au scanner est défini par un rapport > 0,1', ok: false },
+          { t: 'Dans la crise cholinergique, il faut arrêter les anticholinestérasiques et donner de l’Atropine', ok: true }
+        ],
+        exp: 'Indice d’Evans pathologique > 0,3 (Piège : PAS > 0,1). Sténose aqueduc = triventriculaire (VCS) ; V4/FCP = tétraventriculaire.'
+      }
+    };
+
+    const qcmState = { 1:{sel:new Set(),done:false}, 2:{sel:new Set(),done:false}, 3:{sel:new Set(),done:false}, 4:{sel:new Set(),done:false}, 5:{sel:new Set(),done:false} };
+
+    function renderQCMBox(modId) {
+      const wrap = document.getElementById('qcm-wrap-' + modId);
+      const data = qcmBank[modId];
+      const st = qcmState[modId];
+      const letters = ['A','B','C','D','E'];
+      let html = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div style="font-size:14px;font-weight:800;color:var(--navy);">${data.stem}</div>
+        <div style="display:flex;gap:8px;">
+          <button onclick="validateQCM(${modId})" class="btn btn-primary" style="padding:6px 12px;font-size:12px;">Valider mes réponses</button>
+          <button onclick="revealQCM(${modId})" class="btn" style="padding:6px 12px;font-size:12px;">Afficher le corrigé</button>
+        </div>
+      </div><div style="display:flex;flex-direction:column;gap:7px;">`;
+
+      data.items.forEach((it, idx) => {
+        let cls = 'qcm-item';
+        let tag = '';
+        if (!st.done) {
+          if (st.sel.has(idx)) { cls += ' checked'; tag = 'Sélectionné'; }
+        } else {
+          if (it.ok) { cls += ' res-true'; tag = 'VRAI'; }
+          else if (st.sel.has(idx)) { cls += ' res-false'; tag = 'FAUX'; }
+          else { cls += ' res-neutral'; tag = 'Faux'; }
+        }
+        html += `<button onclick="toggleQcmSel(${modId},${idx})" class="${cls}">
+          <span>${letters[idx]}. ${it.t}</span>
+          <span style="font-size:11.5px;font-weight:800;flex-shrink:0;">${tag}</span>
+        </button>`;
+      });
+      html += `</div>`;
+      if (st.done) {
+        html += `<div class="soft-teal" style="margin-top:10px;font-size:12.5px;"><strong>Explication :</strong> ${data.exp}</div>`;
+      }
+      wrap.innerHTML = html;
+    }
+
+    function toggleQcmSel(modId, idx) {
+      const st = qcmState[modId];
+      if (st.done) { st.done = false; st.sel.clear(); }
+      if (st.sel.has(idx)) st.sel.delete(idx); else st.sel.add(idx);
+      renderQCMBox(modId);
+    }
+    function validateQCM(modId) { qcmState[modId].done = true; renderQCMBox(modId); }
+    function revealQCM(modId) { qcmState[modId].done = true; renderQCMBox(modId); }
+
+    /* =========================================================================
+       MODULE 1A : VOIES VISUELLES & MODE DÉFI
+       ========================================================================= */
+    const visualDB = {
+      0: { title:'Voies Visuelles Intactes', clin:'Champs visuels complets OG et OD. Décussation des fibres nasales au chiasma ; fibres temporales homolatérales.', retent:'Réflexes photomoteurs direct et consensuel normaux.', trap:'Toute lésion rétro-chiasmatique entraîne un déficit du champ visuel CONTROLATÉRAL.', og:'', od:'', ring:null, cut:[] },
+      1: { title:'1. Nerf Optique Gauche', clin:'Cécité monoculaire gauche (amaurose OG), champ visuel droit strictement normal.', retent:'Abolition du RPM direct à gauche (voie afférente II). Évoquer NORB (SEP) ou artérite de Horton.', trap:'Ne donne JAMAIS d’HLH ni d’hémianopsie bitemporale.', og:'<circle cx="50" cy="50" r="44" fill="#1A2634"/>', od:'', ring:[89,90], cut:['vf-og-t','vf-og-n'] },
+      2: { title:'2. Chiasma Optique', clin:'Hémianopsie bitemporale par compression des fibres nasales décussantes (ex. macro-adénome hypophysaire).', retent:'Bilan hormonal hypophysaire (hyperprolactinémie, aménorrhée-galactorrhée) ; retard staturo-pondéral chez l’enfant (craniopharyngiome).', trap:'Ne donne pas d’HLH.', og:'<path d="M 50 6 A 44 44 0 0 0 50 94 Z" fill="#1A2634"/>', od:'<path d="M 50 6 A 44 44 0 0 1 50 94 Z" fill="#1A2634"/>', ring:[180,92], cut:['vf-og-n','vf-od-n'] },
+      3: { title:'3. Bandelette Optique Droite', clin:'Hémianopsie Latérale Homonyme (HLH) gauche complète.', retent:'Lésion rétro-chiasmatique droite : le nerf optique est intact.', trap:'HLH GAUCHE = lésion DROITE (ne pas inverser le côté).', og:'<path d="M 50 6 A 44 44 0 0 0 50 94 Z" fill="#1A2634"/>', od:'<path d="M 50 6 A 44 44 0 0 0 50 94 Z" fill="#1A2634"/>', ring:[258,148], cut:['vf-og-n','vf-od-t'] },
+      4: { title:'4. Radiations Temporales Droites', clin:'Quadranopsie latérale homonyme SUPÉRIEURE gauche (boucle de Meyer).', retent:'Syndrome temporal : crises partielles complexes (automatismes, hallucinations), troubles mnésiques.', trap:'PAS de troubles moteurs ni sensitifs dans le syndrome temporal pur.', og:'<path d="M 50 50 L 50 6 A 44 44 0 0 0 6 50 Z" fill="#1A2634"/>', od:'<path d="M 50 50 L 50 6 A 44 44 0 0 0 6 50 Z" fill="#1A2634"/>', ring:[314,256], cut:['vf-od-t'] },
+      5: { title:'5. Radiations Pariétales Droites', clin:'Quadranopsie latérale homonyme INFÉRIEURE gauche.', retent:'Syndrome d’Anton-Babinski (pariétal droit) : héminégligence, hémiasomatognosie, anosognosie, apraxie de l’habillage.', trap:'Anton-Babinski = pariétal droit (PAS d’acalculie, qui appartient à Gerstmann à gauche).', og:'<path d="M 50 50 L 6 50 A 44 44 0 0 0 50 94 Z" fill="#1A2634"/>', od:'<path d="M 50 50 L 6 50 A 44 44 0 0 0 50 94 Z" fill="#1A2634"/>', ring:[220,288], cut:['vf-og-n'] },
+      6: { title:'6. Cortex Occipital (ACP Droite)', clin:'HLH gauche avec épargne maculaire, SANS déficit moteur.', retent:'Territoire vertébro-basilaire (ACP). Si atteinte bilatérale : cécité corticale.', trap:'L’ACP naît de la bifurcation vertébro-basilaire, JAMAIS de la carotide interne.', og:'<path d="M 50 6 A 44 44 0 0 0 50 94 Z" fill="#1A2634"/><circle cx="50" cy="50" r="9" fill="#FFF"/>', od:'<path d="M 50 6 A 44 44 0 0 0 50 94 Z" fill="#1A2634"/><circle cx="50" cy="50" r="9" fill="#FFF"/>', ring:[252,358], cut:['vf-og-n','vf-od-t'] }
+    };
+
+    const visualDefis = [
+      { target: 6, prompt: 'HLH gauche isolée avec épargne maculaire et SANS déficit moteur : cliquez sur la bonne lésion sur le schéma.' },
+      { target: 2, prompt: 'Patiente présentant une aménorrhée-galactorrhée et une hémianopsie bitemporale : où siège la compression ?' },
+      { target: 4, prompt: 'Crises partielles complexes avec quadranopsie latérale homonyme SUPÉRIEURE gauche : cliquez sur la lésion.' },
+      { target: 1, prompt: 'Cécité monoculaire gauche brutale avec abolition du RPM direct à gauche : où se situe la lésion ?' }
+    ];
+    let vDefiActive = false, vDefiIdx = 0;
+
+    function toggleVisualDefi() {
+      vDefiActive = !vDefiActive;
+      document.getElementById('vdefi-box').classList.toggle('hidden', !vDefiActive);
+      document.getElementById('btn-vdefi').textContent = vDefiActive ? 'Quitter le Mode Défi' : 'Tester mes réflexes sur le schéma';
+      if (vDefiActive) {
+        selectVisual(0);
+        document.getElementById('vdefi-prompt').textContent = visualDefis[vDefiIdx].prompt;
+        document.getElementById('vdefi-feedback').textContent = '';
+      }
+    }
+    function nextVisualDefi() {
+      vDefiIdx = (vDefiIdx + 1) % visualDefis.length;
+      selectVisual(0);
+      document.getElementById('vdefi-prompt').textContent = visualDefis[vDefiIdx].prompt;
+      document.getElementById('vdefi-feedback').textContent = '';
+    }
+    function handleVisualClick(id) {
+      selectVisual(id);
+      if (!vDefiActive) return;
+      const fb = document.getElementById('vdefi-feedback');
+      if (id === visualDefis[vDefiIdx].target) {
+        fb.style.color = 'var(--green)';
+        fb.textContent = 'Exact ! ' + visualDB[id].title + ' — ' + visualDB[id].clin;
+      } else {
+        fb.style.color = 'var(--red)';
+        fb.textContent = 'Incorrect : vous avez cliqué sur ' + visualDB[id].title + '. Réessayez !';
+      }
+    }
+
+    function selectVisual(id) {
+      const d = visualDB[id];
+      document.getElementById('v-title').textContent = d.title;
+      document.getElementById('v-clin').textContent = d.clin;
+      document.getElementById('v-retent').textContent = d.retent;
+      document.getElementById('v-trap').textContent = d.trap;
+      document.getElementById('cv-og').innerHTML = d.og;
+      document.getElementById('cv-od').innerHTML = d.od;
+      const ring = document.getElementById('v-ring');
+      if (d.ring) { ring.setAttribute('cx', d.ring[0]); ring.setAttribute('cy', d.ring[1]); ring.classList.remove('hidden'); }
+      else { ring.classList.add('hidden'); }
+      ['vf-og-t','vf-od-n','vf-og-n','vf-od-t'].forEach(f => {
+        const el = document.getElementById(f);
+        el.classList.toggle('flow-off', d.cut.includes(f));
+        el.classList.toggle('flow-on', !d.cut.includes(f));
+      });
+    }
+
+    /* =========================================================================
+       MODULE 1B : LAMPE TORCHE & PUPILLOMÈTRE
+       ========================================================================= */
+    let activePupil = 'normal';
+    const pupilDB = {
+      normal: { title:'Pupilles Normales (Isocores & Réactives)', desc:'Diamètre symétrique (3–4 mm). Voie afférente = Nerf II ; voie efférente parasympathique = Nerf III.', od:7, og:7, ptosisOD:false, alert:'' },
+      temporal: { title:'Engagement Temporal Droit (Compression du III)', desc:'Mydriase UNILATÉRALE aréactive homolatérale droite + ptosis par compression du nerf III contre la tente du cervelet.', od:14, og:7, ptosisOD:true, alert:'URGENCE VITALE : PL FORMELLEMENT INTERDITE — TDM cérébrale en urgence !' },
+      cbh: { title:'Syndrome de Claude Bernard-Horner Droit', desc:'Atteinte sympathique unilatérale : myosis UNILATÉRAL droit + ptosis modéré + énophtalmie (Wallenberg, AVF, dissection).', od:3.5, og:7, ptosisOD:true, alert:'' },
+      opiates: { title:'Intoxication aux Opiacés / Atteinte Protubérantielle', desc:'Myosis BILATÉRAL serré (en tête d’épingle). Antidote spécifique des opiacés : Naloxone.', od:3, og:3, ptosisOD:false, alert:'Évoquer intoxication opiacés (Antidote : Naloxone) ou lésion protubérantielle.' },
+      amygdalien: { title:'Engagement Amygdalien / Coma Stade IV', desc:'Mydriase BILATÉRALE aréactive fixe (compression du tronc cérébral / mort encéphalique).', od:14.5, og:14.5, ptosisOD:false, alert:'URGENCE ABSOLUE : Engagement amygdalien (Triade de Cushing) ou mort encéphalique.' },
+      argyll: { title:'Signe d’Argyll-Robertson (Neurosyphilis)', desc:'Myosis bilatéral avec ABOLITION du RPM à la lumière, mais CONSERVATION du myosis à l’accommodation-convergence.', od:4.5, og:4.5, ptosisOD:false, alert:'' }
+    };
+
+    function setLid(id, ptosis) {
+      document.getElementById(id).setAttribute('d', ptosis
+        ? 'M 45 36 Q 95 28, 145 36 L 145 60 Q 95 56, 45 60 Z'
+        : 'M 45 36 Q 95 28, 145 36 L 145 42 Q 95 38, 45 42 Z');
+    }
+
+    function selectPupil(key) {
+      activePupil = key;
+      Object.keys(pupilDB).forEach(k => document.getElementById('pb-' + k).classList.toggle('active', k === key));
+      const d = pupilDB[key];
+      document.getElementById('pup-title').textContent = d.title;
+      document.getElementById('pup-desc').textContent = d.desc;
+      document.getElementById('pup-od').setAttribute('r', d.od);
+      document.getElementById('pup-og').setAttribute('r', d.og);
+      setLid('lid-od', d.ptosisOD);
+      document.getElementById('beam-od').setAttribute('opacity', '0');
+      document.getElementById('beam-og').setAttribute('opacity', '0');
+      document.getElementById('pup-status-svg').textContent = 'Repos — Testez la lampe torche ou l’accommodation';
+      document.getElementById('pup-live-txt').textContent = 'En attente de stimulation.';
+      const ab = document.getElementById('pup-alert-box');
+      if (d.alert) { ab.textContent = d.alert; ab.classList.remove('hidden'); } else { ab.classList.add('hidden'); }
+    }
+
+    function shineLight(side) {
+      const d = pupilDB[activePupil];
+      document.getElementById('beam-od').setAttribute('opacity', side === 'od' ? '0.28' : '0');
+      document.getElementById('beam-og').setAttribute('opacity', side === 'og' ? '0.28' : '0');
+      let rOD = d.od, rOG = d.og, msg = '';
+
+      if (activePupil === 'normal') { rOD = 3.5; rOG = 3.5; msg = 'RPM direct et consensuel présents : myosis bilatéral symétrique.'; }
+      else if (activePupil === 'temporal') { rOD = 14; rOG = 3.5; msg = 'OD reste FIGÉ en mydriase aréactive (nerf III comprimé) ; OG se contracte normalement.'; }
+      else if (activePupil === 'cbh') { rOD = 2.6; rOG = 3.5; msg = 'RPM conservé des deux côtés (voie parasympathique intacte) sur myosis droit préexistant.'; }
+      else if (activePupil === 'opiates') { rOD = 2.8; rOG = 2.8; msg = 'Myosis bilatéral serré très peu réactif.'; }
+      else if (activePupil === 'amygdalien') { rOD = 14.5; rOG = 14.5; msg = 'Abolition totale du RPM : mydriase bilatérale aréactive fixe.'; }
+      else if (activePupil === 'argyll') { rOD = 4.5; rOG = 4.5; msg = 'RPM ABOLI : aucune contraction pupillaire à la lumière ! Testez l’accommodation.'; }
+
+      document.getElementById('pup-od').setAttribute('r', rOD);
+      document.getElementById('pup-og').setAttribute('r', rOG);
+      document.getElementById('pup-status-svg').textContent = 'Éclairage ' + (side === 'od' ? 'Œil Droit' : 'Œil Gauche');
+      document.getElementById('pup-live-txt').textContent = msg;
+    }
+
+    function testAccommodation() {
+      const d = pupilDB[activePupil];
+      document.getElementById('beam-od').setAttribute('opacity', '0');
+      document.getElementById('beam-og').setAttribute('opacity', '0');
+      if (activePupil === 'argyll') {
+        document.getElementById('pup-od').setAttribute('r', 2.4);
+        document.getElementById('pup-og').setAttribute('r', 2.4);
+        document.getElementById('pup-live-txt').textContent = 'Dissociation lumière-accommodation CONFIRMÉE : contraction franche à l’accommodation !';
+      } else if (activePupil === 'amygdalien') {
+        document.getElementById('pup-live-txt').textContent = 'Aucune réponse (coma profond / aréactif).';
+      } else {
+        document.getElementById('pup-od').setAttribute('r', Math.max(3, d.od - 2));
+        document.getElementById('pup-og').setAttribute('r', Math.max(3, d.og - 2));
+        document.getElementById('pup-live-txt').textContent = 'Myosis physiologique à l’accommodation-convergence.';
+      }
+      document.getElementById('pup-status-svg').textContent = 'Test d’accommodation-convergence';
+    }
+
+    /* =========================================================================
+       MODULE 2 : TRONC, MOELLE & SILHOUETTE
+       ========================================================================= */
+    const mod2DB = {
+      weber: {
+        title:'Syndrome de Weber (Mésencéphale antérieur D)',
+        cutTitle:'Mésencéphale — Pédoncule droit',
+        homo:'Paralysie du nerf III droit (ptosis, strabisme divergent, diplopie, mydriase aréactive).',
+        contra:'Hémiplégie pyramidale proportionnelle gauche.',
+        retent:'Abolition du RPM droit (fibres parasympathiques du III).',
+        trap:'Siège au MÉSENCÉPHALE (jamais protubérance = Millard-Gubler / Foville).',
+        sil:{ r:'#FFFFFF', l:'#164773', fr:'#0D7A7E', fl:'transparent', cape:0, saddle:0 },
+        cap:'Face D = Nerf III • Hémicorps G = Hémiplégie pyramidale',
+        svg:`<svg viewBox="0 0 180 110" width="160" height="98"><path d="M 42 32 Q 90 10, 138 32 Q 150 72, 128 96 Q 104 102, 90 80 Q 76 102, 52 96 Q 30 72, 42 32 Z" fill="#FFF" stroke="#164773" stroke-width="2"/><ellipse cx="64" cy="82" rx="18" ry="11" fill="#C62828" opacity="0.85"/><text x="64" y="85" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">III+Pyr</text></svg>`
+      },
+      parinaud: {
+        title:'Syndrome de Parinaud (Lame tectale / Pinéale)',
+        cutTitle:'Mésencéphale — Tectum postérieur',
+        homo:'Paralysie de la verticalité du regard + paralysie de la convergence (bilatéral).',
+        contra:'Aucun déficit moteur controlatéral isolé.',
+        retent:'Compression de l’aqueduc de Sylvius → hydrocéphalie obstructive → HIC (céphalées matinales, vomissements).',
+        trap:'PAS d’exophtalmie pulsatile.',
+        sil:{ r:'#FFFFFF', l:'#FFFFFF', fr:'#0D7A7E', fl:'#0D7A7E', cape:0, saddle:0 },
+        cap:'Oculomotricité verticale bloquée + risque d’hydrocéphalie',
+        svg:`<svg viewBox="0 0 180 110" width="160" height="98"><path d="M 42 32 Q 90 10, 138 32 Q 150 72, 128 96 Q 104 102, 90 80 Q 76 102, 52 96 Q 30 72, 42 32 Z" fill="#FFF" stroke="#164773" stroke-width="2"/><ellipse cx="90" cy="26" rx="20" ry="10" fill="#C62828" opacity="0.85"/><text x="90" y="29" text-anchor="middle" font-size="7.5" font-weight="800" fill="#FFF">Tectum</text></svg>`
+      },
+      wallenberg: {
+        title:'Syndrome de Wallenberg (Bulbe latéral — PICA)',
+        cutTitle:'Bulbe — Fossette latérale (PICA)',
+        homo:'Cérébelleux + V sensitif (face) + Claude Bernard-Horner + paralysie IX–X (voile/pharynx/larynx) + vestibulaire.',
+        contra:'Hémianesthésie thermo-algique du corps épargnant la face.',
+        retent:'Dysphagie, fausses routes, pneumopathie d’inhalation (IX–X) + atteinte sympathique (CBH).',
+        trap:'PAS de syndrome pyramidal (pyramides intactes) ! Occlusion de la PICA, JAMAIS l’ACM.',
+        sil:{ r:'#FFFFFF', l:'#B45309', fr:'#0D7A7E', fl:'transparent', cape:0, saddle:0 },
+        cap:'Face D = V + CBH + IX/X • Corps G = Thermo-algique',
+        svg:`<svg viewBox="0 0 180 110" width="160" height="98"><path d="M 38 38 Q 90 14, 142 38 Q 154 78, 122 98 Q 90 104, 58 98 Q 26 78, 38 38 Z" fill="#FFF" stroke="#164773" stroke-width="2"/><ellipse cx="50" cy="54" rx="14" ry="18" fill="#C62828" opacity="0.85"/><ellipse cx="76" cy="84" rx="12" ry="7" fill="#EDF3F8" stroke="#164773" stroke-width="1.5"/><ellipse cx="104" cy="84" rx="12" ry="7" fill="#EDF3F8" stroke="#164773" stroke-width="1.5"/></svg>`
+      },
+      brown: {
+        title:'Syndrome de Brown-Séquard (Hémisection droite)',
+        cutTitle:'Moelle — Hémisection droite',
+        homo:'Syndrome pyramidal (Babinski, ROT vifs) + syndrome cordonal postérieur (proprioception).',
+        contra:'Anesthésie thermo-algique (faisceau spino-thalamique).',
+        retent:'Déficit moteur et sensitif dissocié sous-lésionnel.',
+        trap:'C’est une HÉMISECTION, jamais une section complète.',
+        sil:{ r:'#164773', l:'#B45309', fr:'transparent', fl:'transparent', cape:0, saddle:0 },
+        cap:'Droit = Pyramidal + Proprioception • Gauche = Thermo-algique',
+        svg:`<svg viewBox="0 0 180 110" width="160" height="98"><ellipse cx="90" cy="55" rx="68" ry="42" fill="#FFF" stroke="#164773" stroke-width="2"/><path d="M 90 13 A 68 42 0 0 0 90 97 Z" fill="#C62828" opacity="0.32"/><path d="M 62 36 Q 78 50, 62 74 Q 90 62, 118 74 Q 102 50, 118 36 Q 90 48, 62 36 Z" fill="#B8C7D6"/></svg>`
+      },
+      syringo: {
+        title:'Syndrome Syringomyélique (Centromédullaire)',
+        cutTitle:'Moelle — Cavité centromédullaire',
+        homo:'Déficit sensitif thermo-algique DISSOCIÉ et SUSPENDU en « cape » (bilatéral).',
+        contra:'Respect du tact épicritique et de la sensibilité proprioceptive.',
+        retent:'Brûlures indolores, arthropathies nerveuses ; souvent associé à une malformation de Chiari I.',
+        trap:'Proprioception conservée ! Traitement : décompression ostéo-durale (PAS Diamox).',
+        sil:{ r:'#FFFFFF', l:'#FFFFFF', fr:'transparent', fl:'transparent', cape:0.85, saddle:0 },
+        cap:'Zone suspendue = Perte thermo-algique pure',
+        svg:`<svg viewBox="0 0 180 110" width="160" height="98"><ellipse cx="90" cy="55" rx="68" ry="42" fill="#FFF" stroke="#164773" stroke-width="2"/><path d="M 62 36 Q 78 50, 62 74 Q 90 62, 118 74 Q 102 50, 118 36 Q 90 48, 62 36 Z" fill="#B8C7D6"/><ellipse cx="90" cy="55" rx="18" ry="12" fill="#C62828" opacity="0.88"/></svg>`
+      },
+      cauda: {
+        title:'Syndrome de la Queue de Cheval (Sous L1–L2)',
+        cutTitle:'Racines Lombosacrées (Périphérique)',
+        homo:'Paralysie flasque des 2 MI, aréflexie rotulienne/achilléenne, anesthésie en selle.',
+        contra:'Atteinte périphérique pluriradiculaire bilatérale.',
+        retent:'Troubles sphinctériens précoces (rétention/incontinence urinaire, abolition du réflexe anal). Urgence neurochirurgicale.',
+        trap:'JAMAIS de signe de Babinski, JAMAIS de ROT vifs, PAS d’astrocytome.',
+        sil:{ r:'#EDF3F8', l:'#EDF3F8', fr:'transparent', fl:'transparent', cape:0, saddle:0.9 },
+        cap:'Anesthésie en selle + Aréflexie flasque des 2 MI',
+        svg:`<svg viewBox="0 0 180 110" width="160" height="98"><path d="M 76 8 L 104 8 L 96 42 L 84 42 Z" fill="#EDF3F8" stroke="#164773" stroke-width="1.8"/><path d="M 86 42 L 66 98 M 90 42 L 90 98 M 94 42 L 114 98" stroke="#C62828" stroke-width="2.5"/></svg>`
+      }
+    };
+
+    const m2Defis = [
+      { target:'wallenberg', prompt:'Grand vertige, dysphagie, CBH droit et hémianesthésie thermo-algique gauche sans déficit moteur : quel syndrome ?' },
+      { target:'cauda', prompt:'Paraplégie flasque, aréflexie achilléenne, anesthésie en selle et rétention urinaire sans Babinski : quel syndrome ?' },
+      { target:'brown', prompt:'Babinski droit + perte proprioceptive droite + perte thermo-algique gauche : quel syndrome ?' }
+    ];
+    let m2DefiOn = false, m2DefiIdx = 0;
+
+    function toggleM2Defi() {
+      m2DefiOn = !m2DefiOn;
+      document.getElementById('m2defi-box').classList.toggle('hidden', !m2DefiOn);
+      document.getElementById('btn-m2defi').textContent = m2DefiOn ? 'Quitter le Mode Défi' : 'Mode Défi Clinique';
+      if (m2DefiOn) {
+        document.getElementById('m2defi-prompt').textContent = m2Defis[m2DefiIdx].prompt;
+        document.getElementById('m2defi-feedback').textContent = '';
+      }
+    }
+    function nextM2Defi() {
+      m2DefiIdx = (m2DefiIdx + 1) % m2Defis.length;
+      document.getElementById('m2defi-prompt').textContent = m2Defis[m2DefiIdx].prompt;
+      document.getElementById('m2defi-feedback').textContent = '';
+    }
+    function handleM2Click(key) {
+      selectMod2(key);
+      if (!m2DefiOn) return;
+      const fb = document.getElementById('m2defi-feedback');
+      if (key === m2Defis[m2DefiIdx].target) {
+        fb.style.color = 'var(--green)';
+        fb.textContent = 'Exact ! ' + mod2DB[key].title + '.';
+      } else {
+        fb.style.color = 'var(--red)';
+        fb.textContent = 'Non, vous avez sélectionné ' + mod2DB[key].title + '. Réessayez !';
+      }
+    }
+
+    function selectMod2(key) {
+      Object.keys(mod2DB).forEach(k => document.getElementById('s2-' + k).classList.toggle('active', k === key));
+      const d = mod2DB[key];
+      document.getElementById('m2-title').textContent = d.title;
+      document.getElementById('m2-cut-title').textContent = d.cutTitle;
+      document.getElementById('m2-cut-svg').innerHTML = d.svg;
+      document.getElementById('m2-homo').textContent = d.homo;
+      document.getElementById('m2-contra').textContent = d.contra;
+      document.getElementById('m2-retent').textContent = d.retent;
+      document.getElementById('m2-trap').textContent = d.trap;
+      document.getElementById('sil-body-r').setAttribute('fill', d.sil.r);
+      document.getElementById('sil-body-l').setAttribute('fill', d.sil.l);
+      document.getElementById('sil-face-r').setAttribute('fill', d.sil.fr);
+      document.getElementById('sil-face-l').setAttribute('fill', d.sil.fl);
+      document.getElementById('sil-cape').setAttribute('opacity', d.sil.cape);
+      document.getElementById('sil-saddle').setAttribute('opacity', d.sil.saddle);
+      document.getElementById('sil-caption').textContent = d.cap;
+    }
+
+    /* =========================================================================
+       MODULE 3 : RACHIS, RESPIRATION, RÉFLEXES & GUIOT
+       ========================================================================= */
+    let activeSpine = 'C1C3';
+    const spineDB = {
+      C1C3: { title:'C1–C3 — Cervical Haut (Au-dessus de C4)', badge:'DÉTRESSE RESPIRATOIRE VITALE', diaOn:false, intOn:false, central:true, detail:'Paralysie diaphragmatique (nerf phrénique C3–C5) + paralysie des intercostaux. Tétraplégie spastique, signe de Hoffmann, névralgie d’Arnold.' },
+      C5C6: { title:'C5–C6 — Cervical Bas (Tear Drop C5 / C6)', badge:'DIAPHRAGME ÉPARGNÉ EN C6', diaOn:true, intOn:false, central:true, detail:'En C6, le diaphragme est épargné mais les intercostaux sont paralysés. Tétraplégie + priapisme + dysautonomie. En C5 : fracture en Tear Drop (3 colonnes instables).' },
+      C7: { title:'C7 — Neurinome / Hernie C7', badge:'SYNDROME LÉSIONNEL C7', diaOn:true, intOn:true, central:true, detail:'Déficit de l’extension du coude + abolition du réflexe tricipital (lésionnel) ; syndrome pyramidal sous-lésionnel si compression médullaire.' },
+      D4: { title:'D4 — Étage Thoracique (Niveau Mamelonnaire)', badge:'PARAPLÉGIE SPASTIQUE', diaOn:true, intOn:true, central:true, detail:'Niveau sensitif net au mamelon (D4), abolition des réflexes cutanéo-abdominaux (D6–D12), paraplégie spastique sous-lésionnelle (ROT vifs + Babinski).' },
+      L1L2: { title:'L1–L2 — Cône Terminal (Fin de la Moelle)', badge:'MIXTE CENTRAL / PÉRIPH.', diaOn:true, intOn:true, central:true, detail:'Fin anatomique de la moelle épinière (JAMAIS en L3). Troubles sphinctériens précoces et tableau mixte.' },
+      L5S1: { title:'L5–S1 — Queue de Cheval (Périphérique Pur)', badge:'PÉRIPHÉRIQUE — 0 BABINSKI', diaOn:true, intOn:true, central:false, detail:'Racines sous L1–L2 : paralysie flasque, steppage (L5), aréflexie rotulienne/achilléenne, anesthésie en selle et troubles sphinctériens. JAMAIS de Babinski.' }
+    };
+
+    function selectSpine(key) {
+      activeSpine = key;
+      Object.keys(spineDB).forEach(k => {
+        const on = k === key;
+        document.getElementById('sp-' + k).setAttribute('fill', on ? '#164773' : '#FFF');
+        document.getElementById('sp-' + k).setAttribute('stroke', on ? '#164773' : '#D8E2EC');
+        document.getElementById('spt-' + k).setAttribute('fill', on ? '#FFF' : '#1A2634');
+        document.getElementById('sps-' + k).setAttribute('fill', on ? '#D8E2EC' : '#4B5E71');
+      });
+      const d = spineDB[key];
+      document.getElementById('sp-title').textContent = d.title;
+      document.getElementById('sp-badge').textContent = d.badge;
+      document.getElementById('sp-badge').className = 'badge ' + (d.diaOn ? (d.central ? 'badge-teal' : 'badge-amber') : 'badge-red');
+      document.getElementById('sp-detail').textContent = d.detail;
+
+      document.getElementById('sp-dia-lbl').textContent = d.diaOn ? 'Actif' : 'PARALYSÉ';
+      document.getElementById('sp-dia-lbl').style.color = d.diaOn ? 'var(--green)' : 'var(--red)';
+      document.getElementById('sp-dia-bar').className = d.diaOn ? 'resp-anim' : 'resp-stopped';
+      document.getElementById('sp-dia-bar').style.background = d.diaOn ? 'var(--teal)' : 'var(--red)';
+
+      document.getElementById('sp-int-lbl').textContent = d.intOn ? 'Actifs' : 'PARALYSÉS';
+      document.getElementById('sp-int-lbl').style.color = d.intOn ? 'var(--green)' : 'var(--amber)';
+      document.getElementById('sp-int-bar').className = d.intOn ? 'resp-anim' : 'resp-stopped';
+      document.getElementById('sp-int-bar').style.background = d.intOn ? 'var(--navy)' : 'var(--amber)';
+
+      document.getElementById('rot-res-svg').textContent = 'Prêt';
+      document.getElementById('bab-res-svg').textContent = 'Prêt';
+      document.getElementById('bab-toe').style.transform = 'rotate(0deg)';
+    }
+
+    function strikeROT() {
+      const hammer = document.getElementById('rot-hammer');
+      const leg = document.getElementById('rot-leg');
+      const isCentral = spineDB[activeSpine].central;
+      hammer.style.transform = 'rotate(24deg)';
+      setTimeout(() => {
+        hammer.style.transform = 'rotate(0deg)';
+        if (isCentral) {
+          leg.style.transform = 'rotate(-42deg)';
+          document.getElementById('rot-res-svg').textContent = 'VIF / POLYCIN.';
+          document.getElementById('rot-txt').textContent = 'ROT vifs, diffusés et polycinétiques (syndrome pyramidal sous-lésionnel central).';
+          setTimeout(() => { leg.style.transform = 'rotate(-16deg)'; }, 260);
+          setTimeout(() => { leg.style.transform = 'rotate(0deg)'; }, 520);
+        } else {
+          document.getElementById('rot-res-svg').textContent = 'ABOLI';
+          document.getElementById('rot-txt').textContent = 'Aréflexie complète (syndrome neurogène périphérique / Queue de cheval).';
+        }
+      }, 170);
+    }
+
+    function testBabinski() {
+      const toe = document.getElementById('bab-toe');
+      const stroke = document.getElementById('bab-stroke');
+      const isCentral = spineDB[activeSpine].central;
+      stroke.setAttribute('opacity', '1');
+      if (isCentral) {
+        toe.style.transform = 'rotate(-36deg)';
+        document.getElementById('bab-res-svg').textContent = 'BABINSKI (+)';
+        document.getElementById('bab-txt').textContent = 'Extension lente et majestueuse du gros orteil = Signe de Babinski positif (atteinte centrale pyramidale).';
+      } else {
+        toe.style.transform = 'rotate(16deg)';
+        document.getElementById('bab-res-svg').textContent = 'ABSENT (Flexion)';
+        document.getElementById('bab-txt').textContent = 'Pas de signe de Babinski : dans la Queue de cheval (périphérique), le RCP est en flexion ou indifférent.';
+      }
+      setTimeout(() => stroke.setAttribute('opacity', '0'), 900);
+    }
+
+    const guiotStages = {
+      1: { x:35, y:67, col:'#1E7E4A', b:'Stade 1 : Réversible', t:'Stade 1 — Paraparésie spasmodique (Réversible, urgence IRM médullaire).' },
+      2: { x:88, y:58, col:'#1E7E4A', b:'Stade 2 : Réversible', t:'Stade 2 — Paraplégie spasmodique (Réversible après décompression).' },
+      3: { x:142, y:42, col:'#0D7A7E', b:'Stade 3 : Réversible', t:'Stade 3 — Paraplégie hyperspasmodique (Réversible, urgence chirurgicale).' },
+      4: { x:190, y:26, col:'#B45309', b:'Stade 4 : Limite réversible', t:'Stade 4 — Paraplégie flasco-spasmodique (Dernier stade réversible !).' },
+      5: { x:245, y:19, col:'#C62828', b:'Stade 5 : IRRÉVERSIBLE', t:'Stade 5 — Paraplégie FLASQUE (Irréversible par ischémie / myélomalacie).' }
+    };
+    function updateGuiot() {
+      const v = document.getElementById('guiot-slider').value;
+      const g = guiotStages[v];
+      const dot = document.getElementById('guiot-dot');
+      dot.setAttribute('cx', g.x); dot.setAttribute('cy', g.y); dot.setAttribute('fill', g.col);
+      const b = document.getElementById('guiot-badge');
+      b.textContent = g.b;
+      b.className = 'badge ' + (v <= 3 ? 'badge-green' : v == 4 ? 'badge-amber' : 'badge-red');
+      document.getElementById('guiot-stage-txt').textContent = g.t;
+    }
+
+    /* =========================================================================
+       MODULE 4 : LABO HIC, MONRO-KELLIE & ECG TEMPS RÉEL
+       ========================================================================= */
+    let head30 = false, ecgHR = 72, ecgX = 0, ecgPhase = 0;
+
+    function calcPIC(v) { return Math.round(7.5 + 3.1 * Math.exp(Math.max(0, Math.min(100, v)) * 0.031)); }
+    function initLangfitt() {
+      let d = '';
+      for (let x = 0; x <= 100; x += 2) {
+        const sx = 30 + (x / 100) * 238;
+        const sy = Math.max(10, 114 - (calcPIC(x) / 80) * 102);
+        d += (x === 0 ? 'M ' : ' L ') + sx.toFixed(1) + ' ' + sy.toFixed(1);
+      }
+      document.getElementById('lang-path').setAttribute('d', d);
+    }
+
+    function updateHIC() {
+      const dv = parseInt(document.getElementById('hic-v').value, 10);
+      const pam = parseInt(document.getElementById('hic-pam').value, 10);
+      const co2 = parseInt(document.getElementById('hic-co2').value, 10);
+      document.getElementById('hic-v-lbl').textContent = dv + ' mL';
+      document.getElementById('hic-pam-lbl').textContent = pam + ' mmHg';
+      document.getElementById('hic-co2-lbl').textContent = co2 + ' mmHg';
+
+      const effV = Math.max(0, Math.min(100, dv + (co2 - 40) * 0.65 + (head30 ? -8 : 0)));
+      const pic = calcPIC(effV);
+      const ppc = Math.max(0, pam - pic);
+
+      // Langfitt dot
+      document.getElementById('lang-dot').setAttribute('cx', (30 + (effV / 100) * 238).toFixed(1));
+      document.getElementById('lang-dot').setAttribute('cy', Math.max(10, 114 - (pic / 80) * 102).toFixed(1));
+
+      // Monro-Kellie
+      const mP = Math.min(34, Math.round(dv * 0.34));
+      const cP = Math.max(4, Math.round(15 - effV * 0.12));
+      const bP = Math.max(5, Math.min(22, Math.round(15 + (co2 - 40) * 0.28 - effV * 0.08)));
+      const brP = Math.max(46, 100 - mP - cP - bP);
+      const tot = brP + cP + bP + mP;
+      document.getElementById('mk-brain').style.width = (brP / tot * 100) + '%';
+      document.getElementById('mk-csf').style.width = (cP / tot * 100) + '%';
+      document.getElementById('mk-blood').style.width = (bP / tot * 100) + '%';
+      document.getElementById('mk-mass').style.width = (mP / tot * 100) + '%';
+
+      const picEl = document.getElementById('hic-pic-val');
+      picEl.textContent = pic + ' mmHg';
+      picEl.style.color = pic <= 15 ? 'var(--green)' : pic <= 30 ? 'var(--amber)' : 'var(--red)';
+      document.getElementById('hic-ppc-val').textContent = ppc + ' mmHg';
+      document.getElementById('hic-ppc-val').style.color = ppc >= 60 ? 'var(--navy)' : 'var(--red)';
+
+      const pb = document.getElementById('hic-phase-badge');
+      const pr = document.getElementById('hic-pup-r'), pl = document.getElementById('hic-pup-l');
+
+      if (pic <= 15) {
+        ecgHR = 72; pb.textContent = 'Phase I : Compensation'; pb.className = 'badge badge-green';
+        document.getElementById('hic-ta-val').textContent = '120/75 mmHg';
+        document.getElementById('hic-resp-val').textContent = 'Eupnéique (16/m)';
+        pr.setAttribute('r', '4.5'); pl.setAttribute('r', '4.5');
+        document.getElementById('hic-pup-txt').textContent = 'Pupilles isocores et réactives. PAS de réflexe de Cushing.';
+        document.getElementById('mk-note').textContent = 'Phase I : chasse du LCR et du sang veineux maintenant la PIC < 15 mmHg.';
+      } else if (pic <= 30) {
+        ecgHR = 60; pb.textContent = 'Phase II : Transition'; pb.className = 'badge badge-amber';
+        document.getElementById('hic-ta-val').textContent = '155/90 mmHg';
+        document.getElementById('hic-resp-val').textContent = 'Cheyne-Stokes';
+        pr.setAttribute('r', '5'); pl.setAttribute('r', '5');
+        document.getElementById('hic-pup-txt').textContent = 'HIC constituée : œdème papillaire + diplopie (VI, canal de Dorello).';
+        document.getElementById('mk-note').textContent = 'Phase II : compliance épuisée, la moindre hausse de volume fait grimper la PIC.';
+      } else if (pic <= 50) {
+        ecgHR = 48; pb.textContent = 'Phase III : Engagement Temporal'; pb.className = 'badge badge-red';
+        document.getElementById('hic-ta-val').textContent = '185/105 mmHg (HTA)';
+        document.getElementById('hic-resp-val').textContent = 'Hyperventilation';
+        pr.setAttribute('r', '9'); pl.setAttribute('r', '4.5');
+        document.getElementById('hic-pup-txt').textContent = 'MYDRIASE UNILATÉRALE ARÉACTIVE (Nerf III) — PL INTERDITE !';
+        document.getElementById('mk-note').textContent = 'Décompensation : engagement temporal imminent + début de réflexe de Cushing.';
+      } else {
+        ecgHR = 38; pb.textContent = 'Phase III : TRIADE DE CUSHING'; pb.className = 'badge badge-red';
+        document.getElementById('hic-ta-val').textContent = '210/115 mmHg (HTA)';
+        document.getElementById('hic-resp-val').textContent = 'Bradypnée / Ataxique';
+        pr.setAttribute('r', '9.5'); pl.setAttribute('r', '9.5');
+        document.getElementById('hic-pup-txt').textContent = 'MYDRIASE BILATÉRALE ARÉACTIVE — Engagement amygdalien !';
+        document.getElementById('mk-note').textContent = 'Triade de Cushing complète : HTA + Bradycardie + Bradypnée.';
+      }
+      document.getElementById('hic-hr-lbl').textContent = 'FC : ' + ecgHR + ' bpm';
+      document.getElementById('hic-hr-lbl').style.color = ecgHR < 55 ? 'var(--red)' : 'var(--green)';
+    }
+
+    function toggleHead30() { head30 = !head30; document.getElementById('act-head').classList.toggle('btn-teal', head30); updateHIC(); }
+    function actMannitol() { const s = document.getElementById('hic-v'); s.value = Math.max(0, parseInt(s.value,10) - 20); updateHIC(); }
+    function actIntub() { document.getElementById('hic-co2').value = 35; updateHIC(); }
+    function actCortico() { const s = document.getElementById('hic-v'); s.value = Math.max(0, parseInt(s.value,10) - 10); updateHIC(); }
+    function actGlucose() {
+      const s = document.getElementById('hic-v'); s.value = Math.min(100, parseInt(s.value,10) + 16); updateHIC();
+      showAlert('PIÈGE MORTEL : SÉRUM GLUCOSÉ INTERDIT !', 'Soluté hypotonique aggravant immédiatement l’œdème cérébral et la PIC. Utiliser Sérum Salé Hypertonique ou Mannitol.');
+    }
+    function actPL() {
+      showAlert('CONTRE-INDICATION ABSOLUE : PL INTERDITE !', 'Ne jamais réaliser de ponction lombaire avant un scanner (TDM) cérébral normal en cas d’HIC ou d’engagement.');
+    }
+    function resetHIC() {
+      document.getElementById('hic-v').value = 15; document.getElementById('hic-pam').value = 90; document.getElementById('hic-co2').value = 40;
+      head30 = false; document.getElementById('act-head').classList.remove('btn-teal'); updateHIC();
+    }
+
+    /* Boucle ECG temps réel (Canvas) */
+    function animateECG() {
+      const canvas = document.getElementById('ecgCanvas');
+      if (canvas) {
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height, mid = h * 0.62;
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(ecgX, 0, 14, h);
+
+        const speed = 1.6;
+        const beatLen = (60 / ecgHR) * 95;
+        ecgPhase = (ecgPhase + speed) % beatLen;
+        let y = mid;
+        const p = ecgPhase / beatLen;
+        if (p > 0.10 && p < 0.16) y = mid - 5 * Math.sin(((p - 0.10) / 0.06) * Math.PI);
+        else if (p > 0.20 && p < 0.22) y = mid + 6;
+        else if (p >= 0.22 && p < 0.25) y = mid - 30;
+        else if (p >= 0.25 && p < 0.28) y = mid + 10;
+        else if (p > 0.36 && p < 0.48) y = mid - 8 * Math.sin(((p - 0.36) / 0.12) * Math.PI);
+
+        ctx.strokeStyle = ecgHR < 55 ? '#C62828' : '#0D7A7E';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(ecgX, mid);
+        ctx.lineTo(ecgX + speed, y);
+        ctx.stroke();
+
+        ecgX = (ecgX + speed) % w;
+      }
+      requestAnimationFrame(animateECG);
+    }
+
+    /* =========================================================================
+       MODULE 5 : SYNAPSE JNM & CIRCUIT DU LCR
+       ========================================================================= */
+    function switchM5Sub(sub) {
+      document.getElementById('sub5-jnm').classList.toggle('active', sub === 'jnm');
+      document.getElementById('sub5-lcr').classList.toggle('active', sub === 'lcr');
+      document.getElementById('m5-jnm').classList.toggle('hidden', sub !== 'jnm');
+      document.getElementById('m5-lcr').classList.toggle('hidden', sub !== 'lcr');
+    }
+
+    let activeJNM = 'normal';
+    const jnmDB = {
+      normal: { title:'1. Jonction Neuromusculaire Normale', desc:'Libération physiologique d’ACh via les canaux VGCC et protéines SNARE → fixation sur les récepteurs nicotiniques RACh.', ach:10, vgccBlk:false, recBlk:false, low:[1,1,1,1,1], high:[1,1,1,1,1], lidH:12 },
+      mg: { title:'2. Myasthénie Auto-Immune (Bloc Post-Synaptique)', desc:'Auto-anticorps anti-RACh (85–90 %) ou anti-MuSK (10 %) bloquant la plaque motrice. Pupilles et ROT strictement normaux.', ach:10, vgccBlk:false, recBlk:true, low:[1,0.84,0.72,0.65,0.60], high:[0.95,0.82,0.72,0.68,0.64], lidH:32 },
+      chol: { title:'3. Crise Cholinergique (Surdosage)', desc:'Excès massif d’ACh dans la fente synaptique → orage muscarinique (bradycardie, bronchorrhée, myosis) + fasciculations. Arrêt + Atropine.', ach:26, vgccBlk:false, recBlk:false, low:[0.8,0.78,0.76,0.75,0.74], high:[0.8,0.78,0.76,0.75,0.74], lidH:22 },
+      lems: { title:'4. Syndrome de Lambert-Eaton (Bloc Pré-Synaptique)', desc:'Ac anti-canaux calciques VGCC (souvent cancer bronchique à petites cellules). ROT abolis au repos, réapparaissant à l’effort.', ach:3, vgccBlk:true, recBlk:false, low:[0.35,0.34,0.32,0.31,0.30], high:[0.35,0.55,0.76,0.95,1.08], lidH:16 },
+      botu: { title:'5. Botulisme (Bloc Pré-Synaptique SNARE)', desc:'Exotoxine bloquant l’exocytose d’ACh : paralysie descendante symétrique + mydriase aréactive + syndrome sec.', ach:2, vgccBlk:false, recBlk:false, low:[0.32,0.31,0.30,0.29,0.28], high:[0.32,0.52,0.70,0.88,1.0], lidH:24 }
+    };
+
+    function selectJNM(key) {
+      activeJNM = key;
+      Object.keys(jnmDB).forEach(k => document.getElementById('jb-' + k).classList.toggle('active', k === key));
+      const d = jnmDB[key];
+      document.getElementById('j-title').textContent = d.title;
+      document.getElementById('j-desc').textContent = d.desc;
+      document.getElementById('j-vgcc-l').setAttribute('fill', d.vgccBlk ? '#C62828' : '#1E7E4A');
+      document.getElementById('j-vgcc-r').setAttribute('fill', d.vgccBlk ? '#C62828' : '#1E7E4A');
+      document.getElementById('j-eyelid').setAttribute('height', d.lidH);
+      document.getElementById('j-lid-lbl').textContent = key === 'mg' ? 'Ptosis marqué au repos' : 'Position de base';
+
+      const achL = document.getElementById('j-ach-layer');
+      achL.innerHTML = '';
+      for (let i = 0; i < d.ach; i++) {
+        achL.innerHTML += `<circle cx="${82 + ((i * 39) % 216)}" cy="${82 + ((i * 17) % 34)}" r="3.6" fill="${key === 'chol' ? '#B45309' : '#0D7A7E'}"/>`;
+      }
+      const recL = document.getElementById('j-rec-layer');
+      recL.innerHTML = '';
+      for (let i = 0; i < 7; i++) {
+        const rx = 68 + i * 40, blk = d.recBlk && (i % 3 !== 0);
+        recL.innerHTML += `<rect x="${rx-6}" y="120" width="12" height="10" rx="2" fill="${blk ? '#C62828' : '#0D7A7E'}"/>`;
+        if (blk) recL.innerHTML += `<path d="M ${rx} 120 L ${rx} 110 M ${rx} 110 L ${rx-5} 104 M ${rx} 110 L ${rx+5} 104" stroke="#C62828" stroke-width="2" fill="none"/>`;
+      }
+      drawENMG(d.low, 'Cliquez sur 3 Hz ou 20–50 Hz');
+    }
+
+    function drawENMG(amps, lbl) {
+      let html = '<line x1="8" y1="62" x2="212" y2="62" stroke="#D8E2EC" stroke-width="1.5"/>';
+      amps.forEach((a, i) => {
+        const h = Math.round(a * 48);
+        html += `<rect x="${22 + i * 38}" y="${62 - h}" width="22" height="${h}" rx="3" fill="#164773"/>`;
+        html += `<text x="${33 + i * 38}" y="72" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4B5E71">R${i+1}</text>`;
+      });
+      document.getElementById('j-enmg-svg').innerHTML = html;
+      document.getElementById('j-enmg-lbl').textContent = lbl;
+    }
+
+    function runENMG(mode) {
+      const d = jnmDB[activeJNM];
+      if (mode === '3hz') {
+        const lbl = activeJNM === 'mg' ? 'DÉCRÉMENT > 10 % à 3 Hz (Myasthénie confirmée)' : 'Stimulation 3 Hz : pas de décrément majeur';
+        drawENMG(d.low, lbl);
+      } else {
+        const lbl = (activeJNM === 'lems' || activeJNM === 'botu') ? 'INCRÉMENT > 100 % (Bloc pré-synaptique confirmé)' : 'Stimulation 20–50 Hz / Effort';
+        drawENMG(d.high, lbl);
+      }
+    }
+
+    function runLidTest(t) {
+      const lid = document.getElementById('j-eyelid');
+      const lbl = document.getElementById('j-lid-lbl');
+      if (t === 'ice') {
+        lid.setAttribute('height', '11');
+        lbl.textContent = 'Test au glaçon (+) : le froid inhibe l’AChE → AMÉLIORE le ptosis !';
+      } else {
+        lid.setAttribute('height', '44');
+        lbl.textContent = 'Mary Walker : la levée du garrot AGGRAVE le ptosis (ne l’améliore JAMAIS).';
+      }
+    }
+
+    /* 5B : LCR */
+    const lcrDB = {
+      normal: { title:'1. Circulation Physiologique du LCR', mech:'99 % d’eau, sécrété dès le 3e mois in utero (anhydrase carbonique) par les plexus choroïdes → VL → Monro → V3 → Sylvius → V4 → Magendie/Luschka → Pacchioni → Sinus veineux.', evans:'Normal (< 0,3).', tx:'Aucun.', vl:[56,20], v3:[30,14], v4:1, blk:null },
+      sylvius: { title:'2. Sténose de l’Aqueduc de Sylvius', mech:'Hydrocéphalie obstructive TRIVENTRICULAIRE : dilatation en amont (VL + V3), respect strict du V4.', evans:'Indice d’Evans > 0,3 (Piège : PAS > 0,1) + résorption trans-épendymaire.', tx:'Ventriculo-cisternostomie endoscopique (VCS).', vl:[76,28], v3:[45,20], v4:0.9, blk:'l-blk-syl' },
+      v4: { title:'3. Tumeur FCP / V4 / Syndrome de Dandy-Walker', mech:'Hydrocéphalie obstructive TÉTRAVENTRICULAIRE (dilatation VL + V3 + V4). Dandy-Walker = agénésie du vermis + V4 kystique + atrésie Magendie/Luschka.', evans:'Indice d’Evans > 0,3 + dilatation massive du V4.', tx:'Exérèse tumorale ± dérivation (DVE / DVP).', vl:[78,29], v3:[46,21], v4:1.38, blk:'l-blk-v4' },
+      pacchioni: { title:'4. Fibrose des Granulations de Pacchioni', mech:'Hydrocéphalie COMMUNICANTE (aréabsorptive) post-méningite ou post-HSA.', evans:'Indice d’Evans > 0,3 + effacement des sillons (sillons élargis = atrophie).', tx:'Dérivation Ventriculo-Péritonéale (DVP, toujours préférée à la DVA).', vl:[74,27], v3:[43,19], v4:1.25, blk:'l-blk-pac' }
+    };
+
+    function selectLCR(key) {
+      Object.keys(lcrDB).forEach(k => document.getElementById('lb-' + k).classList.toggle('active', k === key));
+      const d = lcrDB[key];
+      document.getElementById('l-title').textContent = d.title;
+      document.getElementById('l-mech').textContent = d.mech;
+      document.getElementById('l-evans').textContent = d.evans;
+      document.getElementById('l-tx').textContent = d.tx;
+      const vl = document.getElementById('l-vl'), v3 = document.getElementById('l-v3'), v4 = document.getElementById('l-v4');
+      vl.setAttribute('rx', d.vl[0]); vl.setAttribute('ry', d.vl[1]); vl.setAttribute('fill', key === 'normal' ? '#EDF3F8' : '#CFE2F3');
+      v3.setAttribute('rx', d.v3[0]); v3.setAttribute('ry', d.v3[1]); v3.setAttribute('fill', key === 'normal' ? '#EDF3F8' : '#CFE2F3');
+      v4.setAttribute('transform', `translate(170 216) scale(${d.v4}) translate(-170 -216)`);
+      v4.setAttribute('fill', d.v4 > 1.1 ? '#CFE2F3' : '#EDF3F8');
+      ['l-blk-syl','l-blk-v4','l-blk-pac'].forEach(id => document.getElementById(id).classList.toggle('hidden', id !== d.blk));
+    }
+
+    /* =========================================================================
+       INITIALISATION AU CHARGEMENT
+       ========================================================================= */
+    window.onload = function () {
+      initLangfitt();
+      selectVisual(2);
+      selectPupil('normal');
+      selectMod2('weber');
+      selectSpine('C1C3');
+      updateGuiot();
+      updateHIC();
+      selectJNM('mg');
+      selectLCR('normal');
+      for (let i = 1; i <= 5; i++) renderQCMBox(i);
+      animateECG();
+    };
+  </script>
+</body>
+</html>
